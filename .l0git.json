@@ -1,0 +1,5 @@
+{
+  "gate_options": {
+    "connection_strings": { "exclude_paths": ["demo_scenario.sh"] }
+  }
+}
