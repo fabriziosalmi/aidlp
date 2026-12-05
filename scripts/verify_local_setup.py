@@ -22,6 +22,7 @@ import sys
 import requests
 
 SECRET = "supersecretpassword123"
+# slopless-disable-next-line VBC-034 -- plain http on purpose: the DLP proxy can only read and redact a body it can see; an https target becomes a CONNECT tunnel
 DEFAULT_TARGET = "http://httpbin.org/post"
 
 
