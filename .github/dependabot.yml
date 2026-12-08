@@ -52,3 +52,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # A new Python minor in the base image goes with pyproject's python range
+    # (">=3.12,<3.15") and the lock's markers, which leave mitmproxy-rs out on
+    # 3.15: #108 (3.12-slim to 3.15-slim) built an image without it. Python
+    # minors are moved by hand; digest updates of the current tag still come.
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-minor"]
