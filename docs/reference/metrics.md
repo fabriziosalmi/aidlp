@@ -1,39 +1,38 @@
 # Metrics Reference
 
-The AI DLP Proxy exposes Prometheus metrics at `/metrics` (default port 9090).
+AI DLP Proxy exposes Prometheus metrics at `http://127.0.0.1:9090/metrics` (configurable via `proxy.metrics_host` and `proxy.metrics_port`). The bundled `docker-compose.yml` pre-provisions both the Prometheus datasource and a 12-panel Grafana overview dashboard.
 
-## Core Metrics
+## Traffic Metrics
 
 | Metric Name | Type | Labels | Description |
 | :--- | :--- | :--- | :--- |
-| `dlp_requests_total` | Counter | None | Total number of HTTP requests processed by the DLP engine. |
-| `dlp_redacted_total` | Counter | None | Total number of requests where sensitive data was found and redacted. |
-| `dlp_pii_detected_total` | Counter | `type` | Count of detected PII entities, broken down by type (e.g., `PERSON`, `EMAIL_ADDRESS`, `PHONE_NUMBER`). |
-| `dlp_token_usage_total` | Counter | `direction` | Estimated token usage (characters / 4). Labels: `input` (original), `output` (redacted). |
-| `dlp_active_connections` | Gauge | None | Number of currently active connections being processed. |
+| `dlp_flows_seen_total` | Counter | None | Every request seen by the proxy, inspected or not. |
+| `dlp_requests_total` | Counter | None | Requests that entered the DLP inspection pipeline. |
+| `dlp_redacted_total` | Counter | None | Requests where at least one span was redacted. |
+| `dlp_pii_detected_total` | Counter | `type` | Detected PII entities by Presidio type (e.g. `PERSON`, `EMAIL_ADDRESS`). |
+| `dlp_active_connections` | Gauge | None | Requests currently in flight. |
+| `dlp_latency_seconds` | Histogram | None | Time spent in DLP inspection (buckets from `5ms` to `10s`). |
+| `dlp_token_usage_total` | Counter | `direction` | Estimated token usage (`characters / 4`), labelled `input` and `output`. |
 
-## Latency
+## Term-Source & ML Pool Health
 
-### `dlp_latency_seconds`
-A Histogram tracking the time spent in the DLP analysis phase (excluding network overhead).
+| Metric Name | Type | Labels | Description |
+| :--- | :--- | :--- | :--- |
+| `dlp_term_reload_failures_total` | Counter | `source` | Failed refreshes from `file` or `vault`. |
+| `dlp_terms_last_reload_success_timestamp_seconds` | Gauge | None | Unix timestamp of the last successful load (alert on staleness age). |
+| `dlp_term_poller_alive` | Gauge | None | `1` while the background poller is running, `0` if stopped. |
+| `dlp_vault_breaker_state` | Gauge | None | Vault circuit breaker state (`0` closed, `1` half-open, `2` open). |
+| `dlp_ml_workers_alive` | Gauge | None | Live ML worker tasks. |
+| `dlp_ml_worker_restarts_total` | Counter | None | Workers respawned after exiting unexpectedly or exceeding the hard ceiling. |
+| `dlp_ml_degraded_total` | Counter | None | Requests degraded to static-only redaction after an ML timeout (opt-in only). |
 
-**Buckets (seconds)**:
-- `.005` (5ms)
-- `.01` (10ms)
-- `.025` (25ms)
-- `.05` (50ms)
-- `.1` (100ms)
-- `.25` (250ms)
-- `.5` (500ms)
-- `1.0`+
+## Health Probe (`/_health`)
 
-**Usage**:
-Use `histogram_quantile(0.95, rate(dlp_latency_seconds_bucket[5m]))` to calculate the P95 latency.
+Local plain-HTTP `GET /_health` requests (`http://aidlp/_health`, `http://aidlp.local/_health`, or loopback) return JSON without requiring `Proxy-Authorization`: `200` when healthy, `503` when terms fail to load or go stale, the Vault circuit breaker is open, ML workers are dead, or the term poller stopped. Upstream `/_health` paths are forwarded normally.
 
-## Alerts
+## Recommended Alerts
 
-Recommended alert rules:
-
-- **High Latency**: P95 latency > 200ms for 5 minutes.
-- **High Error Rate**: `dlp_redacted_total` rate drops to 0 (if traffic exists) or spikes unexpectedly.
-- **Security Incident**: `dlp_pii_detected_total{type="API_KEY"}` > 0 (if you have custom logic for keys).
+- **Stale terms**: `(time() - dlp_terms_last_reload_success_timestamp_seconds) > 600`
+- **Vault breaker open**: `dlp_vault_breaker_state == 2`
+- **Dead ML pool**: `dlp_ml_workers_alive == 0`
+- **High P95 latency**: `histogram_quantile(0.95, sum(rate(dlp_latency_seconds_bucket[5m])) by (le)) > 0.25`

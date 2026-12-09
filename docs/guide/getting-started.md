@@ -56,7 +56,7 @@
 
 3. **Start the proxy**:
    ```bash
-   poetry run python src/cli.py start --port 8080
+   poetry run aidlp start --port 8080
    ```
 
    The proxy listens on `127.0.0.1:8080` (traffic) and `127.0.0.1:9090` (Prometheus metrics) by default.

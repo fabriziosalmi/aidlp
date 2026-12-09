@@ -110,7 +110,8 @@
       "targets": [
         { "expr": "sum by (source) (increase(dlp_term_reload_failures_total[5m]))", "legendFormat": "Reload failures ({{source}})", "refId": "A" },
         { "expr": "increase(dlp_ml_worker_restarts_total[5m])", "legendFormat": "ML worker restarts", "refId": "B" },
-        { "expr": "increase(dlp_ml_degraded_total[5m])", "legendFormat": "ML degraded (static-only)", "refId": "C" }
+        { "expr": "increase(dlp_ml_degraded_total[5m])", "legendFormat": "ML degraded (static-only)", "refId": "C" },
+        { "expr": "dlp_vault_breaker_state", "legendFormat": "Vault breaker state (0=closed, 2=open)", "refId": "D" }
       ]
     },
     {

@@ -1,33 +1,25 @@
 # Redaction Engine
 
-The AI DLP Proxy uses an **Advanced Parallel Redaction Engine** to ensure maximum performance, contextual accuracy, and exact token counting when sanitizing sensitive data.
+AI DLP Proxy uses a **pristine dual-pass redaction engine** (`src/dlp_engine.py`) designed to preserve NLP contextual accuracy, keep JSON payloads structurally valid, and protect the asynchronous proxy event loop under load.
 
 ## How it Works
 
-The redaction process leverages two simultaneous extraction strategies, followed by a smart offset-merging algorithm.
+Both extractors read the **unmodified original string**, then character offsets are merged and applied in a single left-to-right pass:
 
-### 1. Static Extraction (Fast)
-The first layer uses **FlashText**, an algorithm optimized for matching keywords in a single pass.
-- **Purpose**: Detects known secrets (API keys, specific project codenames, internal tokens).
-- **Source**: Keywords are loaded from `terms.txt` or HashiCorp Vault.
-- **Performance**: Extremely fast (microseconds), independent of the number of keywords.
-- **Output**: Returns character offsets (e.g., `(10, 20, "STATIC_TERM")`).
+### 1. Static Extraction (FlashText)
+- **Purpose**: Detects known secrets (API keys, internal project codenames, static tokens).
+- **Source**: Keywords loaded from `terms.txt` or HashiCorp Vault (refreshed atomically every `dlp.reload_interval` seconds, default `60s`).
+- **Performance**: Microseconds, independent of keyword count.
+- **Output**: Character offset tuples `(start, end, "STATIC_TERM")`.
 
-### 2. Machine Learning Extraction (Smart)
-The second layer uses **Microsoft Presidio** (backed by SpaCy `en_core_web_sm`).
-- **Purpose**: Detects PII (Personally Identifiable Information) that follows patterns or context, such as:
-    - Names
-    - Phone Numbers
-    - Email Addresses
-    - Credit Card Numbers
-    - Crypto Wallets
-- **Performance**: Slower than static (milliseconds). The inference is offloaded to a persistent `asyncio.Queue` handled by dedicated background workers, preventing thread thrashing.
-- **Contextual Integrity**: Because it runs on the *original* untouched string, SpaCy's contextual window is 100% preserved.
+### 2. Machine Learning Extraction (Microsoft Presidio + SpaCy)
+- **Purpose**: Detects contextual PII (`PERSON`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `CREDIT_CARD`, and other Presidio recognizers).
+- **Isolation**: Inference is offloaded to a bounded `asyncio.Queue` (`ml_queue_maxsize: 1000`) served by persistent background workers (`ml_workers: 4`), supervised by a watchdog that respawns dead or stuck workers.
+- **Contextual Integrity**: Because static terms are never substituted before NLP runs, SpaCy's contextual window stays 100% intact.
 
-### 3. Merging and Application
-In legacy systems, replacing text sequentially corrupts the string indices and context for subsequent models. AI DLP Proxy solves this via:
-1. **Overlap Resolution**: Offsets from both extractors are merged and sorted. Overlapping spans are combined in `O(N log N)` time.
-2. **Reverse Application**: The `[REDACTED]` tokens are applied to the string backwards (from end to start), guaranteeing that early replacements do not shift the index offsets of later replacements.
+### 3. Span Merge and Single-Pass Substitution
+1. **Overlap Resolution**: Offsets from both passes are sorted and collapsed into disjoint ranges in `O(N log N)` time (`_merge_spans`).
+2. **Single-Pass Join**: Unredacted gaps between spans are copied and joined once with `dlp.replacement_token` (default `[REDACTED]`).
 
 ## Pipeline Diagram
 
