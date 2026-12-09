@@ -13,12 +13,12 @@
   <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="15.25" stroke="#1E293B" stroke-width="1.5"/>
 
   <text x="40" y="42" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="700">Pristine Dual-Pass Redaction Pipeline</text>
-  <text x="40" y="63" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Why NLP context and JSON structure stay intact: neither extractor mutates the string before offset merge</text>
+  <text x="40" y="63" fill="#94A3B8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="12.5">Why NLP context and JSON structure stay intact: neither extractor mutates the string before offset merge</text>
 
   <!-- Step 1: JSON AST Walk -->
   <g transform="translate(40, 96)">
     <rect width="254" height="284" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
-    <text x="18" y="30" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">01 / JSON AST WALK</text>
+    <text x="18" y="30" fill="#14B8A6" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.05em">01 / JSON AST WALK</text>
     <text x="18" y="52" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600">Target Values Only</text>
 
     <rect x="16" y="70" width="222" height="148" rx="8" fill="#0B1120" stroke="#1E293B"/>
@@ -40,7 +40,7 @@
   <!-- Step 2: Independent Extraction -->
   <g transform="translate(332, 96)">
     <rect width="290" height="284" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
-    <text x="18" y="30" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">02 / PRISTINE EXTRACTION</text>
+    <text x="18" y="30" fill="#14B8A6" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.05em">02 / PRISTINE EXTRACTION</text>
     <text x="18" y="52" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600">Two Passes, Same Input</text>
 
     <!-- FlashText box -->
@@ -61,7 +61,7 @@
   <!-- Step 3: Merge Spans -->
   <g transform="translate(660, 96)">
     <rect width="232" height="284" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
-    <text x="18" y="30" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">03 / SPAN MERGE</text>
+    <text x="18" y="30" fill="#14B8A6" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.05em">03 / SPAN MERGE</text>
     <text x="18" y="52" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600">O(N log N) Collapse</text>
 
     <rect x="16" y="70" width="200" height="114" rx="8" fill="#0B1120" stroke="#1E293B"/>
@@ -81,7 +81,7 @@
   <!-- Step 4: Output -->
   <g transform="translate(930, 96)">
     <rect width="230" height="284" rx="12" fill="#0F172A" stroke="#0D9488" stroke-width="1.4"/>
-    <text x="18" y="30" fill="#5EEAD4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">04 / SANITIZED JSON</text>
+    <text x="18" y="30" fill="#5EEAD4" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.05em">04 / SANITIZED JSON</text>
     <text x="18" y="52" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600">Safe to Forward</text>
 
     <rect x="16" y="70" width="198" height="148" rx="8" fill="#0B1120" stroke="#0D9488" stroke-width="1"/>
