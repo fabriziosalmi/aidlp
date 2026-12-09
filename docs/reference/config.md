@@ -1,6 +1,8 @@
 # Configuration Reference
 
-The AI DLP Proxy is configured via a `config.yaml` file located in the root directory.
+The AI DLP Proxy is configured via a `config.yaml` file located in the root directory or `AIDLP_` environment variables (environment variables always override `config.yaml`).
+
+<ConfigGenerator />
 
 ## Structure
 

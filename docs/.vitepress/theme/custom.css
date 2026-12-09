@@ -661,6 +661,7 @@ html {
   .aidlp-terminal,
   .aidlp-metric-row,
   .aidlp-cta-box,
+  .aidlp-gen,
   .aidlp-btn {
     border: 1px solid CanvasText;
   }
@@ -668,4 +669,133 @@ html {
   .aidlp-tab[aria-selected="true"] {
     outline: 2px solid Highlight;
   }
+}
+
+/* Interactive Config Generator (docs/reference/config.md) */
+.aidlp-gen {
+  margin-block: 1.5rem 2.25rem;
+  padding: 1.35rem;
+  border-radius: 14px;
+  border: 1px solid var(--aidlp-border-strong);
+  background: var(--aidlp-surface-muted);
+}
+
+.aidlp-gen-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 1.15rem;
+}
+
+.aidlp-gen-title {
+  margin: 0 !important;
+  font-size: 1.15rem !important;
+  font-weight: 700;
+  color: var(--aidlp-ink);
+}
+
+.aidlp-gen-badge {
+  padding-block: 0.24rem;
+  padding-inline: 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--aidlp-border-strong);
+  background: var(--aidlp-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--aidlp-ink-muted);
+}
+
+.aidlp-gen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .aidlp-gen-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aidlp-gen-controls {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.aidlp-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .aidlp-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aidlp-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.aidlp-field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--aidlp-ink-muted);
+}
+
+.aidlp-input {
+  inline-size: 100%;
+  padding-block: 0.48rem;
+  padding-inline: 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--aidlp-border-strong);
+  background: var(--aidlp-surface);
+  color: var(--aidlp-ink);
+  font-family: var(--vp-font-family-base);
+  font-size: 0.85rem;
+}
+
+.aidlp-input:focus {
+  outline: 2px solid var(--aidlp-accent-bright);
+  outline-offset: 1px;
+}
+
+.aidlp-range {
+  inline-size: 100%;
+  accent-color: var(--aidlp-accent-bright);
+  margin-block-start: 0.4rem;
+}
+
+.aidlp-toggles {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-start: 0.35rem;
+}
+
+.aidlp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  color: var(--aidlp-ink);
+  cursor: pointer;
+}
+
+.aidlp-check input {
+  accent-color: var(--aidlp-accent-bright);
+}
+
+.aidlp-gen-notice {
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--aidlp-amber);
+  background: var(--aidlp-amber-soft);
+  color: var(--aidlp-ink);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
