@@ -1,9 +1,8 @@
 import { defineConfig } from 'vitepress'
-import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const autoLocaleScript = `(function(){try{var b='/aidlp/',p=location.pathname,k='aidlp-lang',pref=localStorage.getItem(k);if(pref==='en'||pref==='it')return;if(p!==b&&p!==b+'index.html')return;var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(l){return String(l).toLowerCase()});var isIt=ls.some(function(l){return l==='it'||l.indexOf('it-')===0});var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(isIt||tz==='Europe/Rome'||tz==='Europe/Vatican'||tz==='Europe/San_Marino'){location.replace(b+'it/'+location.search+location.hash)}}catch(e){}})();`
 
-export default withMermaid(defineConfig({
+export default defineConfig({
     title: "AI DLP Proxy",
     description: "Real-time HTTP/HTTPS Data Loss Prevention proxy for LLM endpoints",
     base: '/aidlp/',
@@ -79,7 +78,8 @@ export default withMermaid(defineConfig({
                             { text: 'Contributing', link: '/CONTRIBUTING' },
                             { text: 'Security', link: '/SECURITY' },
                             { text: 'Changelog', link: '/CHANGELOG' },
-                            { text: 'Load Testing Report', link: '/load_testing_report' }
+                            { text: 'Load Testing Report', link: '/load_testing_report' },
+                            { text: 'Privacy & Legal', link: 'https://fabriziosalmi.github.io/privacy' }
                         ]
                     }
                 ]
@@ -92,6 +92,9 @@ export default withMermaid(defineConfig({
             title: 'AI DLP Proxy',
             description: 'Proxy HTTP/HTTPS di Data Loss Prevention in tempo reale per endpoint LLM',
             themeConfig: {
+                footer: {
+                    message: '<a href="https://fabriziosalmi.github.io/privacy">Privacy e note legali</a>',
+                },
                 langMenuLabel: 'Cambia lingua',
                 returnToTopLabel: 'Torna in cima',
                 sidebarMenuLabel: 'Menu',
@@ -135,7 +138,8 @@ export default withMermaid(defineConfig({
                             { text: 'Contribuire', link: '/CONTRIBUTING' },
                             { text: 'Sicurezza', link: '/SECURITY' },
                             { text: 'Changelog', link: '/CHANGELOG' },
-                            { text: 'Report Load Testing', link: '/load_testing_report' }
+                            { text: 'Report Load Testing', link: '/load_testing_report' },
+                            { text: 'Privacy e note legali', link: 'https://fabriziosalmi.github.io/privacy' }
                         ]
                     }
                 ]
@@ -157,4 +161,4 @@ export default withMermaid(defineConfig({
             { icon: 'github', link: 'https://github.com/fabriziosalmi/aidlp' }
         ]
     }
-}))
+})

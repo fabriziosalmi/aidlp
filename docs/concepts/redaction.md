@@ -29,16 +29,6 @@ In legacy systems, replacing text sequentially corrupts the string indices and c
 1. **Overlap Resolution**: Offsets from both extractors are merged and sorted. Overlapping spans are combined in `O(N log N)` time.
 2. **Reverse Application**: The `[REDACTED]` tokens are applied to the string backwards (from end to start), guaranteeing that early replacements do not shift the index offsets of later replacements.
 
-## Flow Diagram
+## Pipeline Diagram
 
-```mermaid
-graph TD
-    A[Original Request Text] --> B[Static Extractor]
-    A --> C[ML Extractor Queue]
-
-    B -->|Offsets| D{Offset Merger}
-    C -->|Offsets| D
-
-    D -->|Deduplicate & Sort| E[Reverse String Substitution]
-    E --> F[Forward to LLM]
-```
+![AI DLP Proxy pristine dual-pass redaction pipeline](/assets/aidlp-redaction-pipeline.svg)

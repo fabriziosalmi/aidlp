@@ -42,11 +42,3 @@ reason = "tornado: mitmproxy 12.3.1 (newest) caps tornado<=6.5.10; fixed in 6.6.
 id = "GHSA-5cjw-f85j-cv6r"
 ignoreUntil = 2027-01-15
 reason = "tornado: open redirect in RedirectHandler with triple-slash paths, fixed in 6.6.1; mitmproxy 12.3.1 (newest) caps tornado<=6.5.10. Not reachable in aidlp: RedirectHandler lives in tornado.web, which mitmdump never imports. Measured 2026-10-31: mitmdump with src/proxy_core.py relaying a request loads only tornado, concurrent, escape, gen, ioloop, log, speedups, util. Re-checked 2026-12-08: the lock still has mitmproxy 12.3.1 and tornado 6.5.10, so the measurement stands."
-
-# ========== npm (docs/package-lock.json) -- docs build only ==========
-
-# katex (docs)
-[[IgnoredVulns]]
-id = "GHSA-238p-pmpm-9mq7"
-ignoreUntil = 2027-01-15
-reason = "katex: low (CVSS 2.1), transitive dev dependency of mermaid 11 in the docs build only, never shipped. The fix (0.18) needs mermaid 12 (12.4.1 depends on katex ^0.18), and vitepress-plugin-mermaid 2.0.17, the newest release, accepts only mermaid 10 or 11 (see .github/dependabot.yml). Re-checked 2026-12-08."

@@ -8,9 +8,7 @@
         "docs:preview": "vitepress preview"
     },
     "devDependencies": {
-        "mermaid": "^11.17.2",
-        "vitepress": "^1.0.0",
-        "vitepress-plugin-mermaid": "^2.0.17"
+        "vitepress": "^1.0.0"
     },
     "overrides": {
         "esbuild": "^0.25.0",
