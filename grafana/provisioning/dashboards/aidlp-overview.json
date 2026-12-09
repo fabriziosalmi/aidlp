@@ -1,0 +1,128 @@
+{
+  "uid": "aidlp-overview",
+  "title": "AI DLP Proxy Overview",
+  "tags": ["aidlp", "dlp", "security", "llm"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Flows Seen (Total)",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [{ "expr": "dlp_flows_seen_total", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Inspected Requests",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [{ "expr": "dlp_requests_total", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Redacted Requests",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [{ "expr": "dlp_redacted_total", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Active Connections",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [{ "expr": "dlp_active_connections", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Live ML Workers",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [{ "expr": "dlp_ml_workers_alive", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Term Poller Alive",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [{ "expr": "dlp_term_poller_alive", "refId": "A" }]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Traffic & Redaction Rate (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [
+        { "expr": "rate(dlp_flows_seen_total[5m])", "legendFormat": "Flows seen", "refId": "A" },
+        { "expr": "rate(dlp_requests_total[5m])", "legendFormat": "Inspected", "refId": "B" },
+        { "expr": "rate(dlp_redacted_total[5m])", "legendFormat": "Redacted", "refId": "C" }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "DLP Inspection Latency (p50 / p95 / p99)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(dlp_latency_seconds_bucket[5m])) by (le))", "legendFormat": "p50", "refId": "A" },
+        { "expr": "histogram_quantile(0.95, sum(rate(dlp_latency_seconds_bucket[5m])) by (le))", "legendFormat": "p95", "refId": "B" },
+        { "expr": "histogram_quantile(0.99, sum(rate(dlp_latency_seconds_bucket[5m])) by (le))", "legendFormat": "p99", "refId": "C" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "PII Entities Detected by Type",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [
+        { "expr": "sum by (type) (increase(dlp_pii_detected_total[5m]))", "legendFormat": "{{type}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Estimated Token Throughput (tokens/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [
+        { "expr": "sum by (direction) (rate(dlp_token_usage_total[5m]))", "legendFormat": "{{direction}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Quiet Failures: Reload Failures, Worker Restarts & ML Degradations",
+      "gridPos": { "h": 7, "w": 16, "x": 0, "y": 20 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "targets": [
+        { "expr": "sum by (source) (increase(dlp_term_reload_failures_total[5m]))", "legendFormat": "Reload failures ({{source}})", "refId": "A" },
+        { "expr": "increase(dlp_ml_worker_restarts_total[5m])", "legendFormat": "ML worker restarts", "refId": "B" },
+        { "expr": "increase(dlp_ml_degraded_total[5m])", "legendFormat": "ML degraded (static-only)", "refId": "C" }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Seconds Since Last Term Reload",
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 20 },
+      "datasource": { "type": "prometheus", "uid": "aidlp-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "expr": "time() - dlp_terms_last_reload_success_timestamp_seconds", "refId": "A" }
+      ]
+    }
+  ]
+}

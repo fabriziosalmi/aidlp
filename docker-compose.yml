@@ -1,8 +1,7 @@
-version: '3.8'
-
 services:
   dlp-proxy:
     build: .
+    restart: unless-stopped
     # Published to loopback only. The container binds every interface
     # internally (it has to: prometheus scrapes it over the compose network),
     # so without this prefix Docker would publish the proxy to every
@@ -36,6 +35,18 @@ services:
       # The wrong path persists nothing: the CA is regenerated on every
       # recreate, invalidating every client that trusted the previous one.
       - ./certs:/home/appuser/.mitmproxy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; op = urllib.request.build_opener(urllib.request.ProxyHandler({'http': 'http://127.0.0.1:8080'})); r = op.open('http://aidlp/_health', timeout=4); sys.exit(0 if r.status == 200 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
     extra_hosts:
       - "host.docker.internal:host-gateway"
     deploy:
@@ -47,8 +58,9 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.51.1
+    restart: unless-stopped
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
       - "127.0.0.1:9091:9090"
     command:
@@ -56,8 +68,11 @@ services:
 
   grafana:
     image: grafana/grafana:10.4.1
+    restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
     environment:
       # Required, with no fallback: the previous default was `admin`, a
       # credential everyone already knows.
