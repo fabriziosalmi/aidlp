@@ -351,3 +351,92 @@ def test_proxy_core_puts_the_repo_root_on_sys_path():
 
     repo_root = Path(proxy_core.__file__).resolve().parent.parent
     assert str(repo_root) in sys.path
+
+
+# --- issue #51: lazy addon avoids side effects at import time ----------------
+
+
+def test_lazy_addon_has_no_import_side_effects():
+    """Importing src.proxy_core must not bind port 9090 or load spaCy."""
+    import src.proxy_core as proxy_core
+
+    with (
+        patch("src.proxy_core.start_metrics_server") as start_metrics,
+        patch("src.proxy_core.DLPEngine") as MockEngine,
+    ):
+        addon = proxy_core.DLPAddon(lazy=True)
+        assert addon._dlp_engine is None
+        start_metrics.assert_not_called()
+        MockEngine.assert_not_called()
+
+        # done() on an unstarted lazy addon must not trigger DLPEngine() load.
+        addon.done()
+        MockEngine.assert_not_called()
+
+        # running() initializes metrics and engine on demand.
+        addon.running()
+        start_metrics.assert_called_once()
+        MockEngine.assert_called_once()
+        MockEngine.return_value.start_workers.assert_called_once()
+
+
+# --- issue #52: ML worker supervision respawns exited workers ----------------
+
+
+@pytest.mark.asyncio
+async def test_watchdog_respawns_killed_ml_worker(tmp_path):
+    """Killing a worker task must be detected and respawned so the pool recovers."""
+    import asyncio
+    import time
+
+    from src.config import DLPConfig
+    from src.dlp_engine import DLPEngine, ML_WORKER_RESTARTS, ML_WORKERS_ALIVE
+
+    terms_file = tmp_path / "terms.txt"
+    terms_file.write_text("secret_word\n", encoding="utf-8")
+
+    cfg = DLPConfig(
+        static_terms_file=str(terms_file),
+        ml_enabled=False,
+        ml_workers=2,
+    )
+    engine = DLPEngine(dlp_config=cfg)
+    engine.ml_enabled = True
+    engine.analyzer = MagicMock()
+    engine.analyzer.analyze.return_value = []
+    engine.start_workers()
+
+    try:
+        assert len(engine.workers) == 2
+        restarts_before = ML_WORKER_RESTARTS._value.get()
+
+        victim = engine.workers[0]
+        victim.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await victim
+        assert victim.done()
+
+        restarted = engine._supervise_workers(time.monotonic(), ceiling=120.0)
+        assert restarted == 1
+        assert len(engine.workers) == 2
+        assert all(not w.done() for w in engine.workers)
+        assert ML_WORKER_RESTARTS._value.get() == restarts_before + 1
+        assert ML_WORKERS_ALIVE._value.get() == 2
+
+        redacted, _ = await engine.redact("contains secret_word here")
+        assert "[REDACTED]" in redacted
+    finally:
+        await engine.aclose()
+
+
+# --- issue #53: poll backoff on repeated reload failures ---------------------
+
+
+def test_term_poller_backoff_doubles_and_caps():
+    from src.dlp_engine import next_poll_delay
+
+    assert next_poll_delay(60.0, 0) == 60.0
+    assert next_poll_delay(60.0, 1) == 120.0
+    assert next_poll_delay(60.0, 2) == 240.0
+    assert next_poll_delay(60.0, 3) == 480.0
+    assert next_poll_delay(60.0, 10) == 960.0

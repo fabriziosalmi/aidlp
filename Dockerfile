@@ -43,7 +43,7 @@ FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0
 # docker/metadata-action adds its own labels. A plain `docker build .` or the
 # documented `docker-compose build` produced an image whose `docker inspect`
 # named no commit at all. Pass with:
-#   --build-arg VCS_REF=$(git rev-parse HEAD) --build-arg VERSION=4.0.5
+#   --build-arg VCS_REF=$(git rev-parse HEAD) --build-arg VERSION=4.0.6
 ARG VCS_REF=unknown
 ARG VERSION=unknown
 LABEL org.opencontainers.image.title="aidlp" \

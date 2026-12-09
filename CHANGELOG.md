@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.6] - 2026-12-09
+
+### Fixed
+- **Lazy addon initialization (#51):** Module-level `addons = [DLPAddon(lazy=True)]` in `src/proxy_core.py` defers `DLPEngine()` (spaCy load) and Prometheus server startup until mitmproxy's `running()` hook fires, eliminating import-time side effects.
+- **ML worker supervision on unexpected exit (#52):** `_worker_watchdog()` now detects and respawns workers that exit unexpectedly (`worker.done()`) in addition to recycling stuck workers, updating `dlp_ml_workers_alive` and `dlp_ml_worker_restarts_total`.
+- **Vault degradation visibility & poll backoff (#53):** Exported `dlp_vault_breaker_state` (`0` closed, `1` half-open, `2` open), prevented cached-term fallbacks during a Vault outage from advancing `dlp_terms_last_reload_success_timestamp_seconds` while incrementing `dlp_term_reload_failures_total`, and added capped exponential backoff to `_term_poller()` on repeated failures.
+
+### Documentation & Site
+- Added native VitePress EN/IT internationalization (`/` English default, `/it/` Italian) with privacy-first, CSP-compliant Italian browser/timezone auto-detection and persisted manual language selection.
+
 ## [4.0.5] - 2026-12-09
 
 ### Fixed

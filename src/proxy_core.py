@@ -219,14 +219,35 @@ def start_metrics_server() -> None:
 
 
 class DLPAddon:
-    def __init__(self, dlp_engine=None):
-        self.dlp_engine = dlp_engine if dlp_engine is not None else DLPEngine()
+    def __init__(self, dlp_engine=None, *, lazy: bool = False):
+        # Defer DLPEngine() construction and metrics server startup when
+        # lazy=True so importing src.proxy_core stays free of side effects
+        # (issue #51: no spaCy load or port 9090 bind at import time).
+        self._dlp_engine = (
+            dlp_engine
+            if dlp_engine is not None
+            else (None if lazy else DLPEngine())
+        )
+        self._lazy_metrics = lazy
+        self._metrics_started = False
 
         # Provisional: running() re-resolves this from the address mitmproxy
         # actually bound to, which the CLI can override.
         self.auth_token = config.proxy.auth_token
         self.apply_bind_policy(config.proxy.host)
-        logger.info("DLP Engine initialized")
+        if not lazy:
+            logger.info("DLP Engine initialized")
+
+    @property
+    def dlp_engine(self) -> DLPEngine:
+        if self._dlp_engine is None:
+            self._dlp_engine = DLPEngine()
+            logger.info("DLP Engine initialized")
+        return self._dlp_engine
+
+    @dlp_engine.setter
+    def dlp_engine(self, value) -> None:
+        self._dlp_engine = value
 
     @staticmethod
     def warn_if_upstream_unverified(options) -> bool:
@@ -335,6 +356,9 @@ class DLPAddon:
         self.reject_unauthenticated(flow)
 
     def running(self):
+        if self._lazy_metrics and not self._metrics_started:
+            start_metrics_server()
+            self._metrics_started = True
         try:
             options = ctx.options
         except Exception:
@@ -563,13 +587,18 @@ class DLPAddon:
         asyncio.to_thread cannot be interrupted either way.
         """
         logger.info("Shutting down DLP Proxy...")
-        self.dlp_engine.shutdown()
+        if self._dlp_engine is not None:
+            self._dlp_engine.shutdown()
 
 
 def build_addon() -> DLPAddon:
     """Composition root: build the engine, start metrics, return the addon."""
     start_metrics_server()
-    return DLPAddon(DLPEngine())
+    addon = DLPAddon(DLPEngine())
+    addon._metrics_started = True
+    return addon
 
 
-addons = [build_addon()]
+# Lazy addon at module level so importing src.proxy_core never binds port 9090
+# or loads spaCy; mitmproxy's running() hook initializes both at startup.
+addons = [DLPAddon(lazy=True)]
