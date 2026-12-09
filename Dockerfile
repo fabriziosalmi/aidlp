@@ -43,7 +43,7 @@ FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0
 # docker/metadata-action adds its own labels. A plain `docker build .` or the
 # documented `docker-compose build` produced an image whose `docker inspect`
 # named no commit at all. Pass with:
-#   --build-arg VCS_REF=$(git rev-parse HEAD) --build-arg VERSION=4.0.3
+#   --build-arg VCS_REF=$(git rev-parse HEAD) --build-arg VERSION=4.0.4
 ARG VCS_REF=unknown
 ARG VERSION=unknown
 LABEL org.opencontainers.image.title="aidlp" \
@@ -81,6 +81,11 @@ EXPOSE 8080 9090
 # Ensure Python can find the src module and binaries
 ENV PYTHONPATH="/app"
 ENV PATH="/usr/local/bin:$PATH"
+
+# Probe the proxy's own host-scoped /_health endpoint using stdlib only
+# so the slim runtime image needs neither curl nor wget.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import sys, urllib.request; op = urllib.request.build_opener(urllib.request.ProxyHandler({'http': 'http://127.0.0.1:8080'})); r = op.open('http://aidlp/_health', timeout=4); sys.exit(0 if r.status == 200 else 1)"
 
 # Default command using dumb-init
 ENTRYPOINT ["dumb-init", "--"]
