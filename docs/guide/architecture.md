@@ -2,9 +2,17 @@
 
 The AI DLP Proxy is designed as a high-performance, asynchronous gateway that sits between your users (or applications) and external LLM providers.
 
+## System Architecture
+
+![AI DLP Proxy system architecture](/assets/aidlp-architecture.svg)
+
+## Pristine Dual-Pass Pipeline
+
+![AI DLP Proxy pristine dual-pass redaction pipeline](/assets/aidlp-redaction-pipeline.svg)
+
 ## Sequence Diagram
 
-The following diagram illustrates the request flow, highlighting the `asyncio.Queue` workers and parallel extraction logic.
+The following diagram illustrates the request flow, highlighting the `asyncio.Queue` workers and pristine dual-pass extraction logic.
 
 ```mermaid
 sequenceDiagram
@@ -37,7 +45,7 @@ sequenceDiagram
 ## Core Components
 
 ### 1. Proxy Core (`mitmproxy`)
-The foundation is `mitmproxy`, a robust, interactive HTTPS proxy. It handles SSL/TLS Termination, connection management, and exposes a hook (`DLPAddon`) to intercept payloads. It now safely ignores binary payloads.
+The foundation is `mitmproxy`, a robust HTTPS proxy. It handles TLS 1.2+ interception, constant-time `Proxy-Authorization` enforcement (stripping the credential before forwarding), host-scoped local `/_health` probes, and deny-list filtering of binary media types.
 
 ### 2. DLP Engine & Queue
 The engine uses an asynchronous bounded queue (`maxsize=1000`) and a fixed number of persistent background workers (default 4).

@@ -1,13 +1,16 @@
 # What is AI DLP Proxy?
 
-AI DLP Proxy is a secure gateway designed to sit between your applications and external LLM providers (like OpenAI, Anthropic, or internal models). Its primary purpose is to **prevent sensitive data leakage**.
+AI DLP Proxy (`aidlp`) is an HTTP/HTTPS Data Loss Prevention gateway designed to sit between your applications, agents, or developer workstations and external LLM providers (such as OpenAI, Anthropic, or internal inference endpoints).
 
 ## Why use it?
 
-Developers often paste secrets, PII, or internal database connection strings into LLM prompts. This proxy intercepts these requests and redacts sensitive information *before* it leaves your network.
+Developers and automated workflows frequently send API keys, customer PII, or internal identifiers inside LLM prompts. `aidlp` intercepts outbound requests and redacts sensitive data *before* it leaves your network, while keeping JSON payloads valid and failing closed if inspection fails.
 
-## Key Features
+## Key Capabilities
 
-- **Hybrid Redaction**: Uses both static lists (FlashText) and ML models (Presidio).
-- **SSL Bumping**: Inspects HTTPS traffic.
-- **Observability**: Prometheus metrics and JSON logs.
+- **Pristine Dual-Pass Redaction**: Runs FlashText static rules and Microsoft Presidio / SpaCy NLP on the unmodified original string, merges overlapping spans in `O(N log N)`, and substitutes `[REDACTED]` in one pass.
+- **JSON AST-Safe Traversal**: Redacts string values inside `application/json` bodies without mutating keys or schema types, and inspects query strings alongside request bodies.
+- **HTTPS Inspection (TLS 1.2+)**: Built on `mitmproxy` with TLS 1.2+ minimums and upstream server certificate verification enabled by default.
+- **Authenticated & Loopback-First**: Defaults to `127.0.0.1` for both proxy and metrics listeners; refuses to bind routable interfaces without `proxy.auth_token`.
+- **Vault & File Atomic Hot-Reload**: Background 60-second poller refreshes redaction terms via atomic reference swap, with a circuit breaker for HashiCorp Vault and durable `terms.txt.bak` writes for local files.
+- **Enterprise Observability**: Exposes Prometheus metrics on `127.0.0.1:9090`, structured JSON logs with `X-Request-ID`, and a real-state JSON `/_health` probe.

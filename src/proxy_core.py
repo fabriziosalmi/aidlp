@@ -123,6 +123,7 @@ PROXY_AUTHENTICATE_HEADER = "Proxy-Authenticate"
 AUTH_REALM = 'Basic realm="aidlp"'
 
 LOOPBACK_NAMES = frozenset({"localhost", "ip6-localhost", "localhost.localdomain"})
+HEALTH_PROBE_HOSTS = frozenset({"aidlp", "aidlp.local"})
 
 
 def is_loopback_host(host: str) -> bool:
@@ -142,6 +143,21 @@ def is_loopback_host(host: str) -> bool:
         return ipaddress.ip_address(candidate).is_loopback
     except ValueError:
         return False
+
+
+def is_health_probe_request(request: http.Request) -> bool:
+    """True only for local HTTP GET /_health probes aimed at the proxy itself.
+
+    Matching on path alone shadowed real upstream endpoints such as
+    https://api.example.com/_health. Require plain HTTP and a loopback or
+    reserved local proxy hostname so upstream /_health routes pass through.
+    """
+    if request.method != "GET" or request.path != "/_health":
+        return False
+    if (request.scheme or "").lower() != "http":
+        return False
+    host = (request.host or "").strip().lower().strip("[]")
+    return host in HEALTH_PROBE_HOSTS or is_loopback_host(host)
 
 
 def credential_matches(header_value: str, token: str) -> bool:
@@ -345,10 +361,9 @@ class DLPAddon:
             request_id = os.urandom(16).hex()
             flow.request.headers["X-Request-ID"] = request_id
 
-        # Health Probe. Reports the subsystems that fail quietly -- term
-        # staleness, circuit breaker, worker liveness -- not just whether the
-        # analyzer object was built at startup.
-        if flow.request.path == "/_health" and flow.request.method == "GET":
+        # Health Probe. Scoped to local HTTP hosts so upstream /_health
+        # endpoints are never shadowed (issue #50).
+        if is_health_probe_request(flow.request):
             healthy, details = self.dlp_engine.health_report()
             body = json.dumps(
                 {

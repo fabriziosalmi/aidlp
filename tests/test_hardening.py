@@ -176,6 +176,8 @@ async def test_request_too_large_uses_the_json_error_contract(addon):
 @pytest.mark.asyncio
 async def test_health_reports_json_with_a_version(addon):
     flow = tflow.tflow()
+    flow.request.scheme = "http"
+    flow.request.host = "aidlp"
     flow.request.method = "GET"
     flow.request.path = "/_health"
     flow.request.content = b""
@@ -184,6 +186,47 @@ async def test_health_reports_json_with_a_version(addon):
 
     assert flow.response.headers["Content-Type"] == "application/json"
     assert b'"version"' in flow.response.content
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("host", ["aidlp", "aidlp.local", "localhost", "127.0.0.1", "::1"])
+async def test_health_probe_accepts_loopback_and_local_hosts(addon, host):
+    flow = tflow.tflow()
+    flow.request.scheme = "http"
+    flow.request.host = host
+    flow.request.method = "GET"
+    flow.request.path = "/_health"
+    flow.request.content = b""
+
+    await addon.request(flow)
+
+    assert flow.response is not None
+    assert flow.response.status_code in (200, 503)
+    assert flow.response.headers["Content-Type"] == "application/json"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("scheme", "host"),
+    [
+        ("https", "api.openai.com"),
+        ("http", "example.com"),
+        ("https", "aidlp"),
+        ("https", "127.0.0.1"),
+    ],
+)
+async def test_health_probe_does_not_shadow_upstream_host(addon, scheme, host):
+    """Upstream /_health endpoints must be forwarded rather than hijacked."""
+    flow = tflow.tflow()
+    flow.request.scheme = scheme
+    flow.request.host = host
+    flow.request.method = "GET"
+    flow.request.path = "/_health"
+    flow.request.content = b""
+
+    await addon.request(flow)
+
+    assert flow.response is None
 
 
 @pytest.mark.asyncio
