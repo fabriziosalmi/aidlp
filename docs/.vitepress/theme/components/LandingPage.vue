@@ -138,7 +138,7 @@ poetry run python src/cli.py start --port 8080`,
 # 200 OK when healthy, 503 Service Unavailable when degraded:
 {
   "status": "ok",
-  "version": "4.0.4",
+  "version": "4.0.5",
   "details": {
     "terms_loaded": true,
     "ml_workers_alive": 4
@@ -234,7 +234,7 @@ const metrics = [
         <div>
           <div class="aidlp-eyebrow">
             <span class="aidlp-eyebrow-dot" aria-hidden="true"></span>
-            <span>Open-Source LLM Security Proxy · v4.0.4</span>
+            <span>Open-Source LLM Security Proxy · v4.0.5</span>
           </div>
 
           <h1 class="aidlp-hero-title">

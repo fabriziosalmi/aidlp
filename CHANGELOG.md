@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.5] - 2026-12-09
+
+### Fixed
+- **Host-scoped `/_health` probe (#50):** `GET /_health` now triggers only for plain HTTP requests targeting loopback or reserved local proxy hostnames (`aidlp`, `aidlp.local`). Upstream `/_health` endpoints are no longer shadowed and remain subject to `Proxy-Authorization`.
+- **PEP 621 `pyproject.toml` (#55):** Migrated package metadata to `[project]` with an `aidlp` console script entrypoint (`aidlp = "src.cli:app"`), eliminating Poetry 2.x deprecation warnings (`poetry check --lock` exits cleanly with 0 warnings).
+
+### Added
+- **Native Docker `HEALTHCHECK` & Compose hardening:** Added a stdlib-only `HEALTHCHECK` probing `http://aidlp/_health` in `Dockerfile` and `docker-compose.yml`, removed obsolete `version: '3.8'`, and added `restart: unless-stopped`.
+- **Pre-provisioned Grafana observability:** Added Prometheus datasource and a 12-panel Grafana overview dashboard under `grafana/provisioning/`, mounted automatically by `docker-compose.yml`.
+- **Interactive Config Generator:** Added a first-party, CSP-compliant `ConfigGenerator` builder in the Configuration Reference docs page to generate and copy `config.yaml` and `AIDLP_*` environment variables.
+
+### Documentation & Security
+- **Explicit outbound-only DLP boundary (#49):** Documented in `README.md`, `architecture.md`, `introduction.md`, and the landing page that `aidlp` inspects outbound requests only while LLM responses pass through unbuffered.
+- Refined GitHub Pages typography to use self-hosted `Inter` across all UI and diagram labels, restricting monospace strictly to terminal and code blocks.
+- Updated `getting-started.md`, `introduction.md`, `architecture.md`, and `deployment.md` to match 4.0.x behavior.
+- Merged Dependabot updates for the Python base image digest, Python dependencies, and GitHub Actions.
+
 ## [4.0.4] - 2026-12-09
 
 ### Documentation & Site
