@@ -5,7 +5,7 @@
 :root {
   color-scheme: light dark;
 
-  --vp-font-family-base: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  --vp-font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
   --vp-font-family-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
   /* Light mode tokens */
@@ -81,6 +81,10 @@
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
+  font-family: var(--vp-font-family-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 /* Refine VitePress chrome across documentation pages */
@@ -157,15 +161,13 @@ html {
   align-items: center;
   gap: 0.5rem;
   padding-block: 0.35rem;
-  padding-inline: 0.8rem;
+  padding-inline: 0.85rem;
   border-radius: 999px;
   border: 1px solid var(--aidlp-border-strong);
   background: var(--aidlp-surface);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--aidlp-ink-muted);
   margin-block-end: 1.25rem;
 }
@@ -260,8 +262,8 @@ html {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   color: var(--aidlp-ink-muted);
 }
 
@@ -301,15 +303,14 @@ html {
 }
 
 .aidlp-tab {
-  padding-block: 0.32rem;
-  padding-inline: 0.65rem;
+  padding-block: 0.34rem;
+  padding-inline: 0.72rem;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
   color: #94a3b8;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
@@ -326,13 +327,12 @@ html {
 }
 
 .aidlp-status-pill {
-  padding-block: 0.2rem;
-  padding-inline: 0.55rem;
-  border-radius: 4px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  padding-block: 0.22rem;
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .aidlp-status-ok {
@@ -357,13 +357,12 @@ html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #64748b;
-  margin-block-end: 0.4rem;
+  color: #94a3b8;
+  margin-block-end: 0.45rem;
 }
 
 .aidlp-io-label-out {
@@ -424,10 +423,9 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-block-start: 0.65rem;
+  padding-block-start: 0.7rem;
   border-block-start: 1px solid #1e293b;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: #94a3b8;
 }
 
@@ -462,10 +460,9 @@ html {
 }
 
 .aidlp-kicker {
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--aidlp-accent);
   margin-block: 0 0.6rem;
@@ -510,25 +507,24 @@ html {
 }
 
 .aidlp-card-index {
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--aidlp-accent);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .aidlp-card-title {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--aidlp-ink);
 }
 
 .aidlp-card-body {
   margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  font-size: 0.93rem;
+  line-height: 1.62;
   color: var(--aidlp-ink-muted);
 }
 
@@ -536,8 +532,8 @@ html {
   margin-block-start: 0.5rem;
   padding-block-start: 0.75rem;
   border-block-start: 1px solid var(--aidlp-border);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--aidlp-ink-muted);
 }
 
@@ -593,14 +589,13 @@ html {
 }
 
 .aidlp-copy-btn {
-  padding-block: 0.28rem;
-  padding-inline: 0.65rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.72rem;
   border-radius: 6px;
   border: 1px solid #334155;
   background: #0f172a;
   color: #cbd5e1;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -633,11 +628,11 @@ html {
 }
 
 .aidlp-metric-name {
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--aidlp-accent);
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .aidlp-metric-desc {

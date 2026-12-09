@@ -34,7 +34,7 @@
     <!-- Eyebrow pill -->
     <rect x="58" y="9" width="176" height="26" rx="13" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
     <circle cx="72" cy="22" r="3.5" fill="#14B8A6"/>
-    <text x="84" y="26" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em">HTTP/HTTPS GATEWAY</text>
+    <text x="84" y="26" fill="#94A3B8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.06em">HTTP/HTTPS GATEWAY</text>
 
     <!-- Main title -->
     <text x="0" y="106" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.03em">AI DLP Proxy</text>
@@ -44,7 +44,7 @@
     <text x="0" y="166" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400">Hybrid FlashText + Presidio NLP redaction, Vault hot-reload, fail-closed.</text>
 
     <!-- Spec chips -->
-    <g transform="translate(0, 200)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="500">
+    <g transform="translate(0, 200)" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500">
       <rect x="0" y="0" width="112" height="28" rx="6" fill="#0F172A" stroke="#1E293B"/>
       <text x="14" y="18" fill="#CBD5E1">TLS 1.2+ MITM</text>
 
@@ -72,10 +72,10 @@
     <circle cx="46" cy="18" r="4" fill="#334155"/>
     <text x="64" y="22" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">POST /v1/chat/completions</text>
     <rect x="396" y="9" width="84" height="18" rx="4" fill="#134E4A" stroke="#14B8A6" stroke-width="0.8"/>
-    <text x="407" y="21.5" fill="#5EEAD4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600">INSPECTED</text>
+    <text x="407" y="21.5" fill="#5EEAD4" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600">INSPECTED</text>
 
     <!-- Input block -->
-    <text x="20" y="60" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em">INBOUND PAYLOAD</text>
+    <text x="20" y="60" fill="#94A3B8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.06em">INBOUND PAYLOAD</text>
     <rect x="20" y="68" width="454" height="60" rx="8" fill="#0B1120" stroke="#1E293B"/>
     <text x="34" y="91" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">{"model": "gpt-4o", "prompt": "Token</text>
     <rect x="314" y="77" width="118" height="19" rx="3" fill="#7F1D1D" fill-opacity="0.55" stroke="#EF4444" stroke-width="0.7"/>
@@ -88,10 +88,10 @@
     <!-- Gate bar -->
     <line x1="247" y1="128" x2="247" y2="150" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="3 2"/>
     <rect x="108" y="139" width="278" height="22" rx="11" fill="#134E4A" stroke="#14B8A6" stroke-width="1"/>
-    <text x="128" y="154" fill="#CCFBF1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600">FLASHTEXT + PRESIDIO  ->  MERGE SPANS</text>
+    <text x="136" y="154" fill="#CCFBF1" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600">FLASHTEXT + PRESIDIO  ->  MERGE SPANS</text>
 
     <!-- Output block -->
-    <text x="20" y="177" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em">FORWARDED TO UPSTREAM LLM</text>
+    <text x="20" y="177" fill="#14B8A6" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.06em">FORWARDED TO UPSTREAM LLM</text>
     <rect x="20" y="185" width="454" height="52" rx="8" fill="#0B1120" stroke="#0D9488" stroke-width="1"/>
     <text x="34" y="207" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">{"model": "gpt-4o", "prompt": "Token</text>
     <rect x="314" y="193" width="84" height="18" rx="3" fill="#134E4A" stroke="#14B8A6" stroke-width="0.8"/>
