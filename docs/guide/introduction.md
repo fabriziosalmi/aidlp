@@ -14,3 +14,7 @@ Developers and automated workflows frequently send API keys, customer PII, or in
 - **Authenticated & Loopback-First**: Defaults to `127.0.0.1` for both proxy and metrics listeners; refuses to bind routable interfaces without `proxy.auth_token`.
 - **Vault & File Atomic Hot-Reload**: Background 60-second poller refreshes redaction terms via atomic reference swap, with a circuit breaker for HashiCorp Vault and durable `terms.txt.bak` writes for local files.
 - **Enterprise Observability**: Exposes Prometheus metrics on `127.0.0.1:9090`, structured JSON logs with `X-Request-ID`, and a real-state JSON `/_health` probe.
+
+## Inspection Boundary
+
+`aidlp` inspects **outbound requests only** (request bodies and query strings sent to upstream LLM providers). Responses returned by the LLM are forwarded untouched so streaming completions stay unbuffered; `aidlp` is an egress data-loss control, not a response content filter.

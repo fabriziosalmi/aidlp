@@ -242,7 +242,7 @@ const metrics = [
           </h1>
 
           <p class="aidlp-hero-lead">
-            <strong>aidlp</strong> is an HTTP/HTTPS Data Loss Prevention gateway built on mitmproxy, FlashText, and Microsoft Presidio. It intercepts outbound prompts, redacts secrets and PII without breaking JSON schemas, and fails closed on error.
+            <strong>aidlp</strong> is an outbound-only HTTP/HTTPS Data Loss Prevention gateway built on mitmproxy, FlashText, and Microsoft Presidio. It intercepts requests before they reach external LLM providers, redacts secrets and PII without breaking JSON schemas, and fails closed on error. Responses from LLMs pass through unbuffered.
           </p>
 
           <div class="aidlp-actions">

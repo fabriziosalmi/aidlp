@@ -78,3 +78,9 @@ The engine spawns a background `_vault_poller` task that connects to HashiCorp V
 
 ### 6. Fail Closed Security
 If any component of the proxy crashes, the exception is caught, and the proxy returns a well-formed JSON 500 error (`{"error": {"message": "DLP Policy Violation"}}`), explicitly avoiding opaque upstream parser failures.
+
+## Inspection Boundary (Outbound Only)
+
+`aidlp` is designed strictly as an **egress (outbound) DLP control**: it inspects outbound request bodies and query strings before they reach external LLM endpoints.
+
+`DLPAddon.response()` is intentionally a no-op, so **LLM responses are never inspected**. Keeping inspection outbound-only preserves streaming SSE/chunked responses without buffering entire completions in memory and focuses enforcement on preventing internal secrets from leaving your network. Operators should not assume bidirectional redaction: PII or sensitive strings generated or echoed by an upstream model pass through untouched.

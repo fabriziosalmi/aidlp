@@ -47,6 +47,9 @@ Instead, `aidlp` processes every inspectable payload in four deterministic steps
 3. **O(N log N) span merge:** Extracted spans `(start, end, type)` from both passes are sorted and collapsed into disjoint ranges.
 4. **Single-pass substitution:** Segments between spans are copied and joined once with `dlp.replacement_token` (default `[REDACTED]`). Any unhandled failure or ML timeout fails closed with HTTP `500` and `{"error": {"message": "DLP Policy Violation"}}`.
 
+> [!NOTE]
+> **Inspection boundary (outbound only):** `aidlp` is an egress DLP proxy. It inspects outbound HTTP/HTTPS request bodies and query strings before they leave your network; upstream LLM responses are **not** scanned (`DLPAddon.response()` is intentionally a no-op). If an upstream model echoes or generates sensitive data in its reply, it passes through unmodified.
+
 ---
 
 ## Core Capabilities
