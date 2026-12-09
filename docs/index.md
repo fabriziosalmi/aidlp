@@ -1,25 +1,7 @@
 ---
-layout: home
-
-hero:
-  name: "AI DLP Proxy"
-  text: "Secure Gateway for LLMs"
-  tagline: "Prevent data leaks with hybrid static + ML redaction and vault integration"
-  actions:
-    - theme: brand
-      text: Get Started
-      link: /guide/getting-started
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/fabriziosalmi/aidlp
-
-features:
-  - title: Hybrid Redaction
-    details: Combines fast static keyword matching with intelligent ML-based PII detection.
-  - title: Enterprise Ready
-    details: Dockerized, scalable, and observable with Prometheus metrics and JSON logs.
-  - title: Vault Integration
-    details: Securely manage static redaction terms using HashiCorp Vault.
-  - title: SSL Interception
-    details: Full HTTPS inspection support using mitmproxy core.
+layout: page
+title: AI DLP Proxy
+titleTemplate: Real-time Data Loss Prevention for LLM Endpoints
 ---
+
+<LandingPage />

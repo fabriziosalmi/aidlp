@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" fill="none" role="img" aria-label="AI DLP Proxy: HTTP and HTTPS Data Loss Prevention Gateway for LLM Endpoints">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#1E293B"/>
+    </pattern>
+    <linearGradient id="accent-line" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#14B8A6" stop-opacity="0.9"/>
+      <stop offset="75%" stop-color="#14B8A6" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shield-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#134E4A" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="340" rx="16" fill="#0B1120"/>
+  <rect width="1200" height="340" rx="16" fill="url(#dot-grid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="338.5" rx="15.25" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1198" height="2.5" rx="1" fill="url(#accent-line)"/>
+
+  <!-- Left column: brand & title -->
+  <g transform="translate(56, 52)">
+    <!-- Logo mark -->
+    <rect width="44" height="44" rx="10" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+    <path d="M22 7L35 12.2V21.8C35 29.8 29.5 35.6 22 37.8C14.5 35.6 9 29.8 9 21.8V12.2L22 7Z" fill="url(#shield-fill)" stroke="#14B8A6" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="15" y="16.5" width="14" height="3" rx="1" fill="#F8FAFC"/>
+    <rect x="15" y="21.5" width="9" height="3" rx="1" fill="#14B8A6"/>
+    <rect x="25.5" y="21.5" width="3.5" height="3" rx="1" fill="#F59E0B"/>
+    <rect x="15" y="26.5" width="11" height="3" rx="1" fill="#64748B"/>
+
+    <!-- Eyebrow pill -->
+    <rect x="58" y="9" width="176" height="26" rx="13" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
+    <circle cx="72" cy="22" r="3.5" fill="#14B8A6"/>
+    <text x="84" y="26" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em">HTTP/HTTPS GATEWAY</text>
+
+    <!-- Main title -->
+    <text x="0" y="106" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.03em">AI DLP Proxy</text>
+
+    <!-- Subtitle -->
+    <text x="0" y="142" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="400">Real-time Data Loss Prevention for outbound LLM traffic.</text>
+    <text x="0" y="166" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="400">Hybrid FlashText + Presidio NLP redaction, Vault hot-reload, fail-closed.</text>
+
+    <!-- Spec chips -->
+    <g transform="translate(0, 200)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="500">
+      <rect x="0" y="0" width="112" height="28" rx="6" fill="#0F172A" stroke="#1E293B"/>
+      <text x="14" y="18" fill="#CBD5E1">TLS 1.2+ MITM</text>
+
+      <rect x="122" y="0" width="128" height="28" rx="6" fill="#0F172A" stroke="#1E293B"/>
+      <text x="136" y="18" fill="#CBD5E1">JSON AST Safe</text>
+
+      <rect x="260" y="0" width="128" height="28" rx="6" fill="#0F172A" stroke="#1E293B"/>
+      <text x="274" y="18" fill="#14B8A6">Fail-Closed 500</text>
+
+      <rect x="398" y="0" width="116" height="28" rx="6" fill="#0F172A" stroke="#1E293B"/>
+      <text x="412" y="18" fill="#CBD5E1">Prometheus</text>
+    </g>
+  </g>
+
+  <!-- Right column: live inspection schematic card -->
+  <g transform="translate(650, 44)">
+    <rect width="494" height="252" rx="12" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+
+    <!-- Card header -->
+    <rect width="494" height="36" rx="12" fill="#131C31"/>
+    <rect y="24" width="494" height="12" fill="#131C31"/>
+    <line x1="0" y1="36" x2="494" y2="36" stroke="#1E293B" stroke-width="1"/>
+    <circle cx="18" cy="18" r="4" fill="#334155"/>
+    <circle cx="32" cy="18" r="4" fill="#334155"/>
+    <circle cx="46" cy="18" r="4" fill="#334155"/>
+    <text x="64" y="22" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">POST /v1/chat/completions</text>
+    <rect x="396" y="9" width="84" height="18" rx="4" fill="#134E4A" stroke="#14B8A6" stroke-width="0.8"/>
+    <text x="407" y="21.5" fill="#5EEAD4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600">INSPECTED</text>
+
+    <!-- Input block -->
+    <text x="20" y="60" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em">INBOUND PAYLOAD</text>
+    <rect x="20" y="68" width="454" height="60" rx="8" fill="#0B1120" stroke="#1E293B"/>
+    <text x="34" y="91" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">{"model": "gpt-4o", "prompt": "Token</text>
+    <rect x="314" y="77" width="118" height="19" rx="3" fill="#7F1D1D" fill-opacity="0.55" stroke="#EF4444" stroke-width="0.7"/>
+    <text x="320" y="91" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">sk_prod_94f2a</text>
+    <text x="34" y="114" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">for customer</text>
+    <rect x="130" y="100" width="86" height="19" rx="3" fill="#78350F" fill-opacity="0.6" stroke="#F59E0B" stroke-width="0.7"/>
+    <text x="136" y="114" fill="#FCD34D" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">John Doe</text>
+    <text x="222" y="114" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">"}</text>
+
+    <!-- Gate bar -->
+    <line x1="247" y1="128" x2="247" y2="150" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <rect x="108" y="139" width="278" height="22" rx="11" fill="#134E4A" stroke="#14B8A6" stroke-width="1"/>
+    <text x="128" y="154" fill="#CCFBF1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600">FLASHTEXT + PRESIDIO  ->  MERGE SPANS</text>
+
+    <!-- Output block -->
+    <text x="20" y="177" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em">FORWARDED TO UPSTREAM LLM</text>
+    <rect x="20" y="185" width="454" height="52" rx="8" fill="#0B1120" stroke="#0D9488" stroke-width="1"/>
+    <text x="34" y="207" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">{"model": "gpt-4o", "prompt": "Token</text>
+    <rect x="314" y="193" width="84" height="18" rx="3" fill="#134E4A" stroke="#14B8A6" stroke-width="0.8"/>
+    <text x="320" y="206" fill="#5EEAD4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600">[REDACTED]</text>
+    <text x="34" y="227" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">for customer</text>
+    <rect x="130" y="213" width="84" height="18" rx="3" fill="#134E4A" stroke="#14B8A6" stroke-width="0.8"/>
+    <text x="136" y="226" fill="#5EEAD4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600">[REDACTED]</text>
+    <text x="220" y="227" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">"}</text>
+  </g>
+</svg>

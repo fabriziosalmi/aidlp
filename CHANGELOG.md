@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.4] - 2026-12-09
+
+### Documentation & Site
+- Redesigned the GitHub Pages VitePress site with a custom first-party design system (strict CSP compliant, light/dark color schemes, interactive redaction scenario inspector, architecture and pipeline diagrams, and verified engineering specs).
+- Rewrote `README.md` from the live codebase with custom SVG diagrams (`aidlp-hero.svg`, `aidlp-architecture.svg`, `aidlp-redaction-pipeline.svg`), removing outdated parallel-extraction claims and adding structured configuration, CLI, health, and metrics references.
+- Removed the broken `/walkthrough` sidebar link and added brand favicon, logo, and Open Graph metadata.
+- Synced `docs/CHANGELOG.md` with root `CHANGELOG.md`.
+
+### Security & Dependencies
+- Removed `dompurify` 3.4.17 (`GHSA-qm7q-q8h9-jg8q`) from the docs site dependency tree.
+- Updated Python and GitHub Actions dependencies (`filelock` 4.3.0, `urwid` 4.0.7, Dependabot Python and Actions groups) and added a 7-day Dependabot cooldown.
+- Re-reviewed `osv-scanner.toml` entries through 2027-01-15 for unreachable `tornado` advisories (mitmproxy 12.3.1 cap) and docs-only `katex` transitive dependency.
+
 ## [4.0.3] - 2026-10-31
 
 ### Fixed

@@ -28,23 +28,26 @@ export default withMermaid(defineConfig({
           ] as [string, Record<string, string>],
         ]
       : []),
-        ['meta', { property: 'og:image', content: '/aidlp/banner.png' }],
+        ['meta', { property: 'og:image', content: 'https://fabriziosalmi.github.io/aidlp/assets/aidlp-hero.svg' }],
         ['meta', { property: 'og:title', content: 'AI DLP Proxy' }],
-        ['meta', { property: 'og:description', content: 'Secure Gateway for LLMs with Real-time PII Redaction' }],
-        ['link', { rel: 'icon', href: '/aidlp/favicon.ico' }]
+        ['meta', { property: 'og:description', content: 'Real-time HTTP/HTTPS Data Loss Prevention proxy for LLM endpoints' }],
+        ['link', { rel: 'icon', type: 'image/svg+xml', href: '/aidlp/favicon.svg' }]
     ],
     themeConfig: {
-    footer: {
-      message:
-        '<a href="https://fabriziosalmi.github.io/privacy">Privacy &amp; legal</a>',
-    },
+        logo: '/logo.svg',
+        siteTitle: 'AI DLP Proxy',
+        footer: {
+          message:
+            '<a href="https://fabriziosalmi.github.io/privacy">Privacy &amp; legal</a>',
+        },
         search: {
             provider: 'local'
         },
         nav: [
             { text: 'Home', link: '/' },
             { text: 'Guide', link: '/guide/getting-started' },
-            { text: 'Reference', link: '/reference/config' }
+            { text: 'Reference', link: '/reference/config' },
+            { text: 'Changelog', link: '/CHANGELOG' }
         ],
 
         sidebar: [
@@ -78,8 +81,7 @@ export default withMermaid(defineConfig({
                     { text: 'Contributing', link: '/CONTRIBUTING' },
                     { text: 'Security', link: '/SECURITY' },
                     { text: 'Changelog', link: '/CHANGELOG' },
-                    { text: 'Load Testing Report', link: '/load_testing_report' },
-                    { text: 'Walkthrough', link: '/walkthrough' }
+                    { text: 'Load Testing Report', link: '/load_testing_report' }
                 ]
             }
         ],
