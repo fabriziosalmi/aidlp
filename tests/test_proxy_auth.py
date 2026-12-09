@@ -187,9 +187,25 @@ async def test_health_probe_stays_reachable_without_credentials(addon):
     addon.apply_bind_policy("0.0.0.0")
 
     flow = _flow(path="/_health", method="GET", content=b"")
+    flow.request.scheme = "http"
+    flow.request.host = "aidlp"
     await addon.request(flow)
 
     assert flow.response.status_code in (200, 503)
+
+
+@pytest.mark.asyncio
+async def test_upstream_health_path_still_requires_credentials(addon):
+    """GET /_health on an upstream host must not bypass proxy auth."""
+    addon.auth_token = TOKEN
+    addon.apply_bind_policy("0.0.0.0")
+
+    flow = _flow(path="/_health", method="GET", content=b"")
+    flow.request.scheme = "https"
+    flow.request.host = "api.openai.com"
+    await addon.request(flow)
+
+    assert flow.response.status_code == 407
 
 
 def test_connect_is_authorised_before_the_tunnel_exists(addon):

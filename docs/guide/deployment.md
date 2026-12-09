@@ -7,7 +7,6 @@ Strategies for deploying AI DLP Proxy in production environments.
 For a complete stack including Prometheus and Grafana (optional), use Docker Compose. The image uses a **multi-stage build** based on `python:3.12-slim` for minimal size and maximum security.
 
 ```yaml
-version: '3.8'
 services:
   aidlp:
     build: .
@@ -17,7 +16,7 @@ services:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:9090:9090"
     volumes:
-      - ./config.yaml:/app/config.yaml
+      - ./config.yaml:/app/config.yaml:ro
       - ./terms.txt:/app/terms.txt
       # Persist CA certs to avoid regeneration.
       # The image runs as appuser (useradd -m), and mitmproxy stores its CA
@@ -27,7 +26,7 @@ services:
       # client that trusted the previous one.
       - ./certs:/home/appuser/.mitmproxy
     environment:
-      - VAULT_TOKEN=${VAULT_TOKEN}
+      - AIDLP_DLP__SECRETS_PROVIDER__VAULT__TOKEN=${VAULT_TOKEN}
       # Inside the container the proxy must bind every interface for the
       # port publishing above to reach it.
       - AIDLP_PROXY__HOST=0.0.0.0
@@ -53,8 +52,9 @@ Proxy-Authorization: Basic base64(anyuser:<token>)
 ```
 
 The credential is stripped before the request is forwarded, so it never reaches
-the upstream. `/_health` stays reachable without it, for container health
-checks.
+the upstream. Local HTTP health probes (`http://aidlp/_health`, `http://aidlp.local/_health`,
+or loopback `http://127.0.0.1:8080/_health`) stay reachable without credentials
+for container health checks, while upstream `/_health` paths are forwarded normally.
 
 Exposing the proxy beyond a single trusted host wants an authenticating reverse
 proxy in front of it as well; the shared secret is a floor, not a substitute for
