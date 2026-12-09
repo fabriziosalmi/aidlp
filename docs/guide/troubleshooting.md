@@ -48,12 +48,12 @@ This is the most common error. Since the proxy intercepts HTTPS traffic, it sign
 
 ### "Model not found"
 **Error**: `OSError: [E050] Can't find model 'en_core_web_lg'`
-**Cause**: The SpaCy model is not installed in the environment.
+**Cause**: The SpaCy model is not installed in the environment (the official Docker image bundles only `en_core_web_sm`).
 **Fix**:
+Install the pinned wheel with `--no-deps` so `pip` does not downgrade `spacy` or `typer` outside `pyproject.toml`:
 ```bash
-python -m spacy download en_core_web_lg
-# Or for the faster model:
-python -m spacy download en_core_web_sm
+poetry run pip install --no-deps \
+  https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 ```
 
 ### High Latency

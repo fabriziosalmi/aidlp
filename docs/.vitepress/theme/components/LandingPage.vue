@@ -239,7 +239,7 @@ poetry run aidlp start --port 8080`,
 # 200 OK se sano, 503 Service Unavailable se degradato:
 {
   "status": "ok",
-  "version": "4.0.6",
+  "version": "4.0.7",
   "details": {
     "terms_loaded": true,
     "ml_workers_alive": 4
@@ -249,7 +249,7 @@ poetry run aidlp start --port 8080`,
 # 200 OK when healthy, 503 Service Unavailable when degraded:
 {
   "status": "ok",
-  "version": "4.0.6",
+  "version": "4.0.7",
   "details": {
     "terms_loaded": true,
     "ml_workers_alive": 4
@@ -411,7 +411,7 @@ const metrics = computed(() =>
         <div>
           <div class="aidlp-eyebrow">
             <span class="aidlp-eyebrow-dot" aria-hidden="true"></span>
-            <span>{{ isIt ? 'Proxy di Sicurezza LLM Open-Source · v4.0.6' : 'Open-Source LLM Security Proxy · v4.0.6' }}</span>
+            <span>{{ isIt ? 'Proxy di Sicurezza LLM Open-Source · v4.0.7' : 'Open-Source LLM Security Proxy · v4.0.7' }}</span>
           </div>
 
           <h1 class="aidlp-hero-title">

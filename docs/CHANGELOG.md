@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.7] - 2026-12-09
+
+### Security & Dependencies
+- Removed `mermaid` and `vitepress-plugin-mermaid` from the docs toolchain (121 fewer dev packages, resolving Dependabot alert `#183` on `katex` and removing `GHSA-238p-pmpm-9mq7` from `osv-scanner.toml`).
+
+### Documentation & Site
+- Linked the generic Privacy & Legal notice (`https://fabriziosalmi.github.io/privacy`) in both English and Italian doc sidebars and localized the Italian footer.
+- Brought `docs/reference/metrics.md`, `docs/concepts/redaction.md`, `docs/guide/troubleshooting.md`, `docs/CONTRIBUTING.md`, `docs/guide/getting-started.md`, and `README.md` into full parity with `4.0.7` (`aidlp` CLI entrypoint, pinned `--no-deps` SpaCy wheel, full Prometheus metric set including `dlp_vault_breaker_state`, and pre-provisioned Grafana dashboard).
+- Added `dlp_vault_breaker_state` to the pre-provisioned Grafana overview dashboard.
+
 ## [4.0.6] - 2026-12-09
 
 ### Fixed

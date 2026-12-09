@@ -70,7 +70,7 @@ Instead, `aidlp` processes every inspectable payload in four deterministic steps
 
 ### Docker Compose (Recommended)
 
-`docker-compose.yml` publishes all ports to `127.0.0.1` only and refuses to start until both `AIDLP_PROXY_AUTH_TOKEN` and `GF_SECURITY_ADMIN_PASSWORD` are set in `.env`.
+`docker-compose.yml` publishes all ports to `127.0.0.1` only, includes a native stdlib `HEALTHCHECK` on `http://aidlp/_health`, pre-provisions a Prometheus datasource and a 12-panel Grafana overview dashboard, and refuses to start until both `AIDLP_PROXY_AUTH_TOKEN` and `GF_SECURITY_ADMIN_PASSWORD` are set in `.env`.
 
 ```bash
 cp .env.example .env          # set AIDLP_PROXY_AUTH_TOKEN and GF_SECURITY_ADMIN_PASSWORD
@@ -99,7 +99,7 @@ cd aidlp
 poetry install
 poetry run pip install --no-deps \
   https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-poetry run python src/cli.py start --port 8080
+poetry run aidlp start --port 8080
 ```
 
 > [!NOTE]
@@ -160,10 +160,10 @@ export AIDLP_DLP__SECRETS_PROVIDER__VAULT__TOKEN="hvs.your_token"
 
 | Command | Description |
 | :--- | :--- |
-| `python src/cli.py start [--port] [--host] [--upstream-insecure]` | Start `mitmdump` with the DLP addon and TLS 1.2+ minimums |
-| `python src/cli.py add-term <term>` | Atomically append a static term to `terms.txt` (creates `terms.txt.bak`) |
-| `python src/cli.py stats` | Fetch a summary of traffic, redactions, PII counts, and active connections |
-| `python src/cli.py version` / `--version` | Print the running contract version |
+| `aidlp start [--port] [--host] [--upstream-insecure]` | Start `mitmdump` with the DLP addon and TLS 1.2+ minimums |
+| `aidlp add-term <term>` | Atomically append a static term to `terms.txt` (creates `terms.txt.bak`) |
+| `aidlp stats` | Fetch a summary of traffic, redactions, PII counts, and active connections |
+| `aidlp version` / `--version` | Print the running contract version |
 
 Distinct CLI exit codes: `3` (`mitmdump` not found), `4` (empty term), `5` (terms managed by Vault, cannot mutate local file).
 
@@ -178,7 +178,7 @@ Distinct CLI exit codes: `3` (`mitmdump` not found), `4` (empty term), `5` (term
 ```json
 {
   "status": "ok",
-  "version": "4.0.6",
+  "version": "4.0.7",
   "details": {
     "terms_loaded": true,
     "ml_workers_alive": 4
