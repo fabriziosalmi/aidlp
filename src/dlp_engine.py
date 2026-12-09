@@ -32,6 +32,20 @@ TERM_POLLER_ALIVE = Gauge(
     "dlp_term_poller_alive",
     "1 while the background term-refresh poller is running, 0 if it stopped",
 )
+VAULT_BREAKER_STATE = Gauge(
+    "dlp_vault_breaker_state",
+    "Vault circuit breaker state (0=closed, 1=half-open, 2=open)",
+)
+_BREAKER_STATE_VALUES = {"closed": 0, "half-open": 1, "open": 2}
+
+
+def next_poll_delay(base_interval: float, consecutive_failures: int) -> float:
+    """Exponential backoff for repeated term-reload failures, capped cleanly."""
+    if consecutive_failures <= 0:
+        return base_interval
+    max_delay = max(base_interval * 16.0, 900.0)
+    return min(base_interval * (2 ** consecutive_failures), max_delay)
+
 
 # ML pool health.
 ML_WORKERS_ALIVE = Gauge("dlp_ml_workers_alive", "Live ML worker tasks")
@@ -187,16 +201,28 @@ class VaultTermProvider(TermProvider):
         self.mount_point = mount_point
         self.breaker = pybreaker.CircuitBreaker(fail_max=3, reset_timeout=60)
         self._cached_terms = []
+        self.last_fetch_failed = False
+        self._record_breaker_state()
+
+    def _record_breaker_state(self) -> None:
+        state = str(self.breaker.current_state).lower()
+        VAULT_BREAKER_STATE.set(_BREAKER_STATE_VALUES.get(state, 2))
 
     def get_terms(self) -> list[str]:
         try:
-            return self.breaker.call(self._fetch_from_vault)
+            terms = self.breaker.call(self._fetch_from_vault)
+            self.last_fetch_failed = False
+            return terms
         except pybreaker.CircuitBreakerError as e:
+            self.last_fetch_failed = True
             logger.error("Vault Circuit Breaker open. Using cached terms.")
             return self._cached_or_raise(f"circuit breaker open: {e}")
         except Exception as e:
+            self.last_fetch_failed = True
             logger.error(f"Failed to fetch terms from Vault: {e}")
             return self._cached_or_raise(str(e))
+        finally:
+            self._record_breaker_state()
 
     def _cached_or_raise(self, reason: str) -> list[str]:
         # An empty cache means we never had a good fetch. Returning [] here
@@ -370,49 +396,76 @@ class DLPEngine:
 
     async def _term_poller(self):
         TERM_POLLER_ALIVE.set(1)
+        consecutive_failures = 0
         while True:
-            await asyncio.sleep(self.reload_interval)
+            delay = next_poll_delay(self.reload_interval, consecutive_failures)
+            await asyncio.sleep(delay)
             try:
-                self.reload_config()
+                ok = self.reload_config()
+                consecutive_failures = 0 if ok else consecutive_failures + 1
             except Exception as e:
                 # A poller that dies takes every future reload with it, in
                 # silence. CancelledError is a BaseException, so shutdown
                 # still stops this loop.
+                consecutive_failures += 1
                 TERM_RELOAD_FAILURES.labels(
                     source=self.config.secrets_provider.type
                 ).inc()
                 logger.error(f"Scheduled term reload failed: {e}")
 
+    def _supervise_workers(self, now: float, ceiling: float) -> int:
+        """Respawn workers that exited unexpectedly or exceeded the ceiling."""
+        restarted = 0
+        for worker in list(self.workers):
+            if worker.done():
+                # Retrieve any unhandled exception so Python does not warn.
+                if not worker.cancelled():
+                    exc = worker.exception()
+                    logger.error(
+                        f"ML worker exited unexpectedly ({exc}); respawning"
+                    )
+                else:
+                    logger.error("ML worker task stopped; respawning")
+                self._worker_started_at.pop(worker, None)
+                self.workers.remove(worker)
+                self.workers.append(asyncio.create_task(self._ml_worker()))
+                ML_WORKER_RESTARTS.inc()
+                restarted += 1
+                continue
+
+            started = self._worker_started_at.get(worker)
+            if started is None or (now - started) < ceiling:
+                continue
+
+            logger.error(
+                f"ML worker stuck for {now - started:.0f}s (ceiling "
+                f"{ceiling:.0f}s); replacing it to restore pool capacity"
+            )
+            worker.cancel()
+            self._worker_started_at.pop(worker, None)
+            self.workers.remove(worker)
+            self.workers.append(asyncio.create_task(self._ml_worker()))
+            ML_WORKER_RESTARTS.inc()
+            restarted += 1
+
+        alive = sum(1 for w in self.workers if not w.done())
+        ML_WORKERS_ALIVE.set(alive)
+        return restarted
+
     async def _worker_watchdog(self):
-        """Replace workers stuck past a hard ceiling.
+        """Replace workers that died unexpectedly or stayed stuck past ceiling.
 
         ml_timeout only releases the caller; asyncio.to_thread cannot be
         cancelled, so one pathological input occupies its worker for as long
         as analyze() keeps running. With a fixed pool that is a slow drain to
-        zero capacity. Replacing the task restores the slot -- the stuck
-        thread is left to finish on its own, because Python cannot kill it.
+        zero capacity. Replacing dead or stuck tasks restores the slot.
         """
         ceiling = max(self.ml_timeout * 4, self.ml_timeout + 30)
         interval = max(self.ml_timeout, 1.0)
 
         while True:
             await asyncio.sleep(interval)
-            now = time.monotonic()
-            for worker in list(self.workers):
-                started = self._worker_started_at.get(worker)
-                if started is None or (now - started) < ceiling:
-                    continue
-
-                logger.error(
-                    f"ML worker stuck for {now - started:.0f}s (ceiling "
-                    f"{ceiling:.0f}s); replacing it to restore pool capacity"
-                )
-                worker.cancel()
-                self._worker_started_at.pop(worker, None)
-                self.workers.remove(worker)
-                self.workers.append(asyncio.create_task(self._ml_worker()))
-                ML_WORKER_RESTARTS.inc()
-                ML_WORKERS_ALIVE.set(len(self.workers))
+            self._supervise_workers(time.monotonic(), ceiling)
 
     async def _ml_worker(self):
         while True:
@@ -472,7 +525,7 @@ class DLPEngine:
 
         return self._term_provider
 
-    def reload_config(self, force: bool = False):
+    def reload_config(self, force: bool = False) -> bool:
         source = self.config.secrets_provider.type
 
         try:
@@ -488,7 +541,7 @@ class DLPEngine:
                 and fingerprint is not None
                 and fingerprint == self._terms_fingerprint
             ):
-                return
+                return True
 
             raw_terms = provider.get_terms()
         except TermFetchError as e:
@@ -498,7 +551,18 @@ class DLPEngine:
                 raise
             TERM_RELOAD_FAILURES.labels(source=source).inc()
             logger.error(f"Term reload failed ({e}); keeping previously loaded terms")
-            return
+            return False
+
+        # When VaultTermProvider fell back to its cached terms during an
+        # outage, count the failure and do NOT advance TERMS_LAST_RELOAD so
+        # staleness alerts and /_health notice the degradation (issue #53).
+        if getattr(provider, "last_fetch_failed", False) and self._terms_loaded:
+            TERM_RELOAD_FAILURES.labels(source=source).inc()
+            logger.warning(
+                f"Term refresh from {source} served cached terms after fetch "
+                "failure; keeping existing staleness timestamp"
+            )
+            return False
 
         terms = validate_terms(raw_terms, source)
 
@@ -511,6 +575,7 @@ class DLPEngine:
         self._terms_fingerprint = fingerprint
         TERMS_LAST_RELOAD.set(time.time())
         logger.info(f"Loaded {len(terms)} terms from {source}")
+        return True
 
     async def _analyze_ml(
         self, text: str, spans: list, stats: dict, request_id: str = "unknown"

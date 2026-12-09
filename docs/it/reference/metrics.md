@@ -21,6 +21,7 @@ AI DLP Proxy espone le metriche Prometheus su `http://127.0.0.1:9090/metrics` (c
 | `dlp_term_reload_failures_total` | Counter | `source` | Fallimenti nel ricaricamento da `file` o `vault`. |
 | `dlp_terms_last_reload_success_timestamp_seconds` | Gauge | — | Timestamp Unix dell'ultimo caricamento riuscito (alert su età). |
 | `dlp_term_poller_alive` | Gauge | — | `1` se il poller è attivo, `0` se interrotto. |
+| `dlp_vault_breaker_state` | Gauge | — | Stato del circuit breaker Vault (`0` closed, `1` half-open, `2` open). |
 | `dlp_ml_workers_alive` | Gauge | — | Worker ML attualmente attivi. |
 | `dlp_ml_worker_restarts_total` | Counter | — | Worker riciclati dal watchdog dopo superamento del limite. |
 | `dlp_ml_degraded_total` | Counter | — | Richieste degradate a solo-statico su timeout ML. |

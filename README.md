@@ -178,7 +178,7 @@ Distinct CLI exit codes: `3` (`mitmdump` not found), `4` (empty term), `5` (term
 ```json
 {
   "status": "ok",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "details": {
     "terms_loaded": true,
     "ml_workers_alive": 4
@@ -202,6 +202,7 @@ Exposed on `http://127.0.0.1:9090/metrics` by default (`proxy.metrics_host` and 
 | **Terms** | `dlp_term_reload_failures_total{source}` | Failed refreshes from file or Vault |
 | **Terms** | `dlp_terms_last_reload_success_timestamp_seconds` | Unix timestamp of the last successful load (alert on age) |
 | **Terms** | `dlp_term_poller_alive` | `1` while the background poller is running, `0` if stopped |
+| **Terms** | `dlp_vault_breaker_state` | Vault circuit breaker state (`0` closed, `1` half-open, `2` open) |
 | **ML Pool** | `dlp_ml_workers_alive` | Live ML worker tasks |
 | **ML Pool** | `dlp_ml_worker_restarts_total` | Workers recycled after exceeding the hard analysis ceiling |
 | **ML Pool** | `dlp_ml_degraded_total` | Requests degraded to static-only redaction after ML timeout |
