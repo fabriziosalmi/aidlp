@@ -1,9 +1,8 @@
 import { defineConfig } from 'vitepress'
-import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const autoLocaleScript = `(function(){try{var b='/aidlp/',p=location.pathname,k='aidlp-lang',pref=localStorage.getItem(k);if(pref==='en'||pref==='it')return;if(p!==b&&p!==b+'index.html')return;var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(l){return String(l).toLowerCase()});var isIt=ls.some(function(l){return l==='it'||l.indexOf('it-')===0});var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(isIt||tz==='Europe/Rome'||tz==='Europe/Vatican'||tz==='Europe/San_Marino'){location.replace(b+'it/'+location.search+location.hash)}}catch(e){}})();`
 
-export default withMermaid(defineConfig({
+export default defineConfig({
     title: "AI DLP Proxy",
     description: "Real-time HTTP/HTTPS Data Loss Prevention proxy for LLM endpoints",
     base: '/aidlp/',
@@ -157,4 +156,4 @@ export default withMermaid(defineConfig({
             { icon: 'github', link: 'https://github.com/fabriziosalmi/aidlp' }
         ]
     }
-}))
+})

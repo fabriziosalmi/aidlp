@@ -10,38 +10,6 @@ The AI DLP Proxy is designed as a high-performance, asynchronous gateway that si
 
 ![AI DLP Proxy pristine dual-pass redaction pipeline](/assets/aidlp-redaction-pipeline.svg)
 
-## Sequence Diagram
-
-The following diagram illustrates the request flow, highlighting the `asyncio.Queue` workers and pristine dual-pass extraction logic.
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant Proxy as AI DLP Proxy
-    participant Queue as Asyncio Queue
-    participant MLWorker as ML Worker
-    participant LLM as Upstream LLM
-
-    User->>Proxy: POST /v1/chat/completions (Sensitive Data)
-    Proxy->>Proxy: Content-Type Check (JSON/Text)
-
-    Proxy->>Proxy: Check Static Rules (FlashText)
-    Proxy->>Queue: Put (Text, Future)
-    Queue->>MLWorker: Process NLP inference
-    MLWorker-->>Proxy: Set Future Result
-
-    Proxy->>Proxy: Merge and Deduplicate Offsets (O(N log N))
-    Proxy->>Proxy: Apply [REDACTED] tokens
-
-    par Async Operations
-        Proxy->>Proxy: Emit Prometheus Metrics
-        Proxy->>LLM: Forward Redacted Request
-    end
-
-    LLM-->>Proxy: Response
-    Proxy->>User: Response
-```
-
 ## Core Components
 
 ### 1. Proxy Core (`mitmproxy`)
