@@ -124,3 +124,112 @@ async def test_query_string_is_redacted():
 
     assert f.request.query["prompt"] == "[REDACTED]"
     addon.dlp_engine.shutdown()
+
+
+def _encoded_flow(raw: bytes, content_encoding: str):
+    """A flow whose body bytes do not match its declared Content-Encoding.
+
+    raw_content bypasses the encoder, so the bytes on the wire are exactly
+    `raw` while the header still promises `content_encoding`.
+    """
+    f = tflow.tflow()
+    f.request.method = "POST"
+    f.request.headers["Content-Type"] = "text/plain"
+    f.request.headers["Content-Encoding"] = content_encoding
+    f.request.raw_content = raw
+    return f
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("content_encoding", ["gzip", "deflate", "x-unknown"])
+async def test_undecodable_body_fails_closed(content_encoding):
+    """A body that cannot be decoded must be blocked, never forwarded.
+
+    Reading flow.request.content raised ValueError outside the fail-closed
+    path, mitmproxy logged an addon error and relayed the request as it was,
+    so the plaintext secret behind a bogus Content-Encoding reached upstream.
+    """
+    addon = DLPAddon(dlp_engine=AsyncMock())
+    addon.dlp_engine.redact = _stub_redact()
+
+    f = _encoded_flow(b"my key is supersecret", content_encoding)
+    await addon.request(f)
+
+    assert f.response is not None
+    assert f.response.status_code == 500
+    assert b"dlp_blocked" in f.response.content
+
+
+@pytest.mark.asyncio
+async def test_valid_gzip_body_is_still_inspected():
+    """The fail-closed guard must not block bodies mitmproxy can decode."""
+    import gzip
+
+    addon = DLPAddon(dlp_engine=AsyncMock())
+    addon.dlp_engine.redact = _stub_redact()
+
+    f = _encoded_flow(gzip.compress(b"my key is supersecret"), "gzip")
+    await addon.request(f)
+
+    assert f.response is None
+    assert f.request.content == b"[REDACTED]"
+    addon.dlp_engine.redact.assert_awaited()
+
+
+def _passthrough_engine(secret="supersecret"):
+    """An engine stub that redacts only `secret`, like a one-term FlashText."""
+    engine = AsyncMock()
+
+    async def redact(text, request_id="unknown"):
+        hits = text.count(secret)
+        return text.replace(secret, "[REDACTED]"), {
+            "static_replacements": hits,
+            "ml_replacements": 0,
+            "pii_types": {},
+        }
+
+    engine.redact = redact
+    return engine
+
+
+@pytest.mark.asyncio
+async def test_json_without_findings_is_forwarded_byte_for_byte_and_not_counted():
+    """Re-serialising the parsed JSON never reproduced the original bytes.
+
+    The changed check compared the re-serialised body with the original
+    text, so every JSON request -- compact separators, key order, escapes --
+    counted as redacted and was rewritten even when nothing was found.
+    """
+    from src.proxy_core import REDACTED_TOTAL
+
+    addon = DLPAddon(dlp_engine=_passthrough_engine())
+    original = b'{"model":"gpt-x","messages":[{"role":"user","content":"caf\\u00e9"}]}'
+    f = _flow(content=original, content_type="application/json")
+
+    before = REDACTED_TOTAL._value.get()
+    await addon.request(f)
+
+    assert f.response is None
+    assert f.request.content == original
+    assert REDACTED_TOTAL._value.get() == before
+
+
+@pytest.mark.asyncio
+async def test_json_with_a_finding_is_rewritten_and_counted():
+    import json
+
+    from src.proxy_core import REDACTED_TOTAL
+
+    addon = DLPAddon(dlp_engine=_passthrough_engine())
+    original = b'{"model":"gpt-x","messages":[{"role":"user","content":"key supersecret"}]}'
+    f = _flow(content=original, content_type="application/json")
+
+    before = REDACTED_TOTAL._value.get()
+    await addon.request(f)
+
+    assert f.response is None
+    assert json.loads(f.request.content) == {
+        "model": "gpt-x",
+        "messages": [{"role": "user", "content": "key [REDACTED]"}],
+    }
+    assert REDACTED_TOTAL._value.get() == before + 1

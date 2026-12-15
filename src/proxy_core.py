@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import sys
+import weakref
 from pathlib import Path
 
 # mitmdump loads this file by path, so `from src...` below resolved only
@@ -105,6 +106,18 @@ def _is_binary_content_type(content_type: str) -> bool:
     """
     ct = content_type.split(";")[0].strip().lower()
     return ct.startswith(BINARY_CONTENT_PREFIXES) or ct in BINARY_CONTENT_TYPES
+
+
+DLP_BLOCKED_BODY = (
+    b'{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}'
+)
+
+
+def _block_flow(flow: http.HTTPFlow) -> None:
+    """Answer the flow with the fail-closed response so it is never relayed."""
+    flow.response = http.Response.make(
+        500, DLP_BLOCKED_BODY, {"Content-Type": "application/json"}
+    )
 
 
 def _merge_stats(target: dict, source: dict) -> None:
@@ -230,6 +243,12 @@ class DLPAddon:
         )
         self._lazy_metrics = lazy
         self._metrics_started = False
+        # Client connections whose CONNECT presented a valid credential. The
+        # requests a client sends through its tunnel are addressed to the
+        # origin and carry no Proxy-Authorization, so without this every
+        # HTTPS request was answered 407. Weak references: an entry goes away
+        # with its connection. Same model as mitmproxy's own proxyauth addon.
+        self._authenticated_tunnels = weakref.WeakSet()
 
         # Provisional: running() re-resolves this from the address mitmproxy
         # actually bound to, which the CLI can override.
@@ -329,11 +348,13 @@ class DLPAddon:
         if not self.auth_required:
             return False
 
-        supplied = flow.request.headers.get(PROXY_AUTH_HEADER, "")
+        # Never forward a proxy credential to the upstream.
+        supplied = flow.request.headers.pop(PROXY_AUTH_HEADER, "")
+
+        if flow.client_conn in self._authenticated_tunnels:
+            return False
+
         if credential_matches(supplied, self.auth_token):
-            # Never forward our own credential to the upstream.
-            if PROXY_AUTH_HEADER in flow.request.headers:
-                del flow.request.headers[PROXY_AUTH_HEADER]
             return False
 
         flow.response = http.Response.make(
@@ -352,8 +373,13 @@ class DLPAddon:
 
         Checking only in request() would let an unauthenticated caller open
         the tunnel first and be refused per-request afterwards.
+
+        A CONNECT that passes authenticates its client connection, so the
+        requests later sent through the tunnel are accepted without
+        Proxy-Authorization of their own.
         """
-        self.reject_unauthenticated(flow)
+        if not self.reject_unauthenticated(flow) and self.auth_required:
+            self._authenticated_tunnels.add(flow.client_conn)
 
     def running(self):
         if self._lazy_metrics and not self._metrics_started:
@@ -372,13 +398,27 @@ class DLPAddon:
         self.dlp_engine.start_workers()
 
     async def request(self, flow: http.HTTPFlow):
-        # We can inspect request content here if we want to redact outgoing
-        # data
-        # (which is the use case: "proxy dlp in uscita")
-        # "uscita verso gli endpoint llm" -> Client sends request to Proxy
-        # -> Proxy sends to LLM.
-        # So we need to redact the REQUEST body.
+        """Inspect and redact the outbound request before it is forwarded.
 
+        Every step runs under one fail-closed guard. When an exception
+        escapes a mitmproxy hook, mitmproxy logs an addon error and relays
+        the flow unchanged: reading the body of a request whose bytes do not
+        match its Content-Encoding raised ValueError before the redaction
+        try block, and the plaintext secret went upstream.
+        """
+        try:
+            await self._handle_request(flow)
+        except Exception as e:
+            logger.error(
+                "Error inspecting request; blocking it",
+                extra={
+                    "error": str(e),
+                    "request_id": flow.request.headers.get("X-Request-ID", "unknown"),
+                },
+            )
+            _block_flow(flow)
+
+    async def _handle_request(self, flow: http.HTTPFlow):
         # Correlation ID
         request_id = flow.request.headers.get("X-Request-ID")
         if not request_id:
@@ -444,18 +484,28 @@ class DLPAddon:
             )
 
     async def _redact_json_tree(self, obj, stats: dict, request_id: str):
+        """Redact string values in place. Returns (value, changed).
+
+        `changed` is decided per string value. Comparing the re-serialised
+        document with the original text instead counted every JSON request
+        as redacted, because json.dumps never reproduces a client's
+        separators or escapes byte for byte.
+        """
+        changed = False
         if isinstance(obj, dict):
             for k, v in obj.items():
-                obj[k] = await self._redact_json_tree(v, stats, request_id)
+                obj[k], c = await self._redact_json_tree(v, stats, request_id)
+                changed = changed or c
         elif isinstance(obj, list):
             for i, v in enumerate(obj):
-                obj[i] = await self._redact_json_tree(v, stats, request_id)
+                obj[i], c = await self._redact_json_tree(v, stats, request_id)
+                changed = changed or c
         elif isinstance(obj, str):
             # Only redact string values, preserving structure and NLP context!
             red_str, s = await self.dlp_engine.redact(obj, request_id)
             _merge_stats(stats, s)
-            return red_str
-        return obj
+            return red_str, red_str != obj
+        return obj, changed
 
     async def _redact_body(
         self, flow: http.HTTPFlow, stats: dict, request_id: str
@@ -478,9 +528,15 @@ class DLPAddon:
                 )
                 _merge_stats(stats, s)
             else:
-                redacted_content = json.dumps(
-                    await self._redact_json_tree(data, stats, request_id),
-                    ensure_ascii=False,
+                data, json_changed = await self._redact_json_tree(
+                    data, stats, request_id
+                )
+                # Untouched bodies are forwarded as the client sent them;
+                # only a body with a redaction is re-serialised.
+                redacted_content = (
+                    json.dumps(data, ensure_ascii=False)
+                    if json_changed
+                    else content_str
                 )
         else:
             redacted_content, s = await self.dlp_engine.redact(content_str, request_id)
@@ -565,13 +621,8 @@ class DLPAddon:
             )
 
             # Fail Closed: Block the request if DLP fails
-            flow.response = http.Response.make(
-                500,
-                b'{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}',
-                {"Content-Type": "application/json"},
-            )
+            _block_flow(flow)
         finally:
-
             ACTIVE_CONNECTIONS.dec()
 
     def response(self, flow: http.HTTPFlow):
