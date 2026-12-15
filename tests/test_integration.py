@@ -124,3 +124,53 @@ async def test_query_string_is_redacted():
 
     assert f.request.query["prompt"] == "[REDACTED]"
     addon.dlp_engine.shutdown()
+
+
+def _encoded_flow(raw: bytes, content_encoding: str):
+    """A flow whose body bytes do not match its declared Content-Encoding.
+
+    raw_content bypasses the encoder, so the bytes on the wire are exactly
+    `raw` while the header still promises `content_encoding`.
+    """
+    f = tflow.tflow()
+    f.request.method = "POST"
+    f.request.headers["Content-Type"] = "text/plain"
+    f.request.headers["Content-Encoding"] = content_encoding
+    f.request.raw_content = raw
+    return f
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("content_encoding", ["gzip", "deflate", "x-unknown"])
+async def test_undecodable_body_fails_closed(content_encoding):
+    """A body that cannot be decoded must be blocked, never forwarded.
+
+    Reading flow.request.content raised ValueError outside the fail-closed
+    path, mitmproxy logged an addon error and relayed the request as it was,
+    so the plaintext secret behind a bogus Content-Encoding reached upstream.
+    """
+    addon = DLPAddon(dlp_engine=AsyncMock())
+    addon.dlp_engine.redact = _stub_redact()
+
+    f = _encoded_flow(b"my key is supersecret", content_encoding)
+    await addon.request(f)
+
+    assert f.response is not None
+    assert f.response.status_code == 500
+    assert b"dlp_blocked" in f.response.content
+
+
+@pytest.mark.asyncio
+async def test_valid_gzip_body_is_still_inspected():
+    """The fail-closed guard must not block bodies mitmproxy can decode."""
+    import gzip
+
+    addon = DLPAddon(dlp_engine=AsyncMock())
+    addon.dlp_engine.redact = _stub_redact()
+
+    f = _encoded_flow(gzip.compress(b"my key is supersecret"), "gzip")
+    await addon.request(f)
+
+    assert f.response is None
+    assert f.request.content == b"[REDACTED]"
+    addon.dlp_engine.redact.assert_awaited()

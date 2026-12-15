@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Security
+- **Fail closed on undecodable request bodies:** a request whose body did not match its `Content-Encoding` (for example `Content-Encoding: gzip` on plain bytes, or an unknown encoding) raised `ValueError` before the redaction guard. mitmproxy logged an addon error and relayed the request unchanged, so its plaintext body reached the upstream unredacted. The whole `request()` hook now runs under one fail-closed guard, and any error while inspecting a request answers `500` with `{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}`. Correctly encoded bodies are still decoded and redacted.
+
 ## [4.0.7] - 2026-12-09
 
 ### Security & Dependencies

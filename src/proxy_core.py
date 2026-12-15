@@ -107,6 +107,18 @@ def _is_binary_content_type(content_type: str) -> bool:
     return ct.startswith(BINARY_CONTENT_PREFIXES) or ct in BINARY_CONTENT_TYPES
 
 
+DLP_BLOCKED_BODY = (
+    b'{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}'
+)
+
+
+def _block_flow(flow: http.HTTPFlow) -> None:
+    """Answer the flow with the fail-closed response so it is never relayed."""
+    flow.response = http.Response.make(
+        500, DLP_BLOCKED_BODY, {"Content-Type": "application/json"}
+    )
+
+
 def _merge_stats(target: dict, source: dict) -> None:
     target["static_replacements"] += source.get("static_replacements", 0)
     target["ml_replacements"] += source.get("ml_replacements", 0)
@@ -372,13 +384,27 @@ class DLPAddon:
         self.dlp_engine.start_workers()
 
     async def request(self, flow: http.HTTPFlow):
-        # We can inspect request content here if we want to redact outgoing
-        # data
-        # (which is the use case: "proxy dlp in uscita")
-        # "uscita verso gli endpoint llm" -> Client sends request to Proxy
-        # -> Proxy sends to LLM.
-        # So we need to redact the REQUEST body.
+        """Inspect and redact the outbound request before it is forwarded.
 
+        Every step runs under one fail-closed guard. When an exception
+        escapes a mitmproxy hook, mitmproxy logs an addon error and relays
+        the flow unchanged: reading the body of a request whose bytes do not
+        match its Content-Encoding raised ValueError before the redaction
+        try block, and the plaintext secret went upstream.
+        """
+        try:
+            await self._handle_request(flow)
+        except Exception as e:
+            logger.error(
+                "Error inspecting request; blocking it",
+                extra={
+                    "error": str(e),
+                    "request_id": flow.request.headers.get("X-Request-ID", "unknown"),
+                },
+            )
+            _block_flow(flow)
+
+    async def _handle_request(self, flow: http.HTTPFlow):
         # Correlation ID
         request_id = flow.request.headers.get("X-Request-ID")
         if not request_id:
@@ -565,13 +591,8 @@ class DLPAddon:
             )
 
             # Fail Closed: Block the request if DLP fails
-            flow.response = http.Response.make(
-                500,
-                b'{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}',
-                {"Content-Type": "application/json"},
-            )
+            _block_flow(flow)
         finally:
-
             ACTIVE_CONNECTIONS.dec()
 
     def response(self, flow: http.HTTPFlow):
