@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [4.0.8] - 2026-12-15
 
 ### Fixed
 - **HTTPS through an authenticated proxy:** with `proxy.auth_token` set, which `docker-compose.yml` requires, every HTTPS request was answered `407`. The `CONNECT` was authorised, but the requests a client then sends through the tunnel carry no `Proxy-Authorization`, and the addon did not remember that the connection had authenticated. A client connection whose `CONNECT` presents a valid credential is now trusted for the lifetime of that connection, as in mitmproxy's own `proxyauth` addon. A rejected `CONNECT` grants nothing, the trust never extends to another connection, and a `Proxy-Authorization` header is always stripped before forwarding.

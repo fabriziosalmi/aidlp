@@ -178,7 +178,7 @@ Distinct CLI exit codes: `3` (`mitmdump` not found), `4` (empty term), `5` (term
 ```json
 {
   "status": "ok",
-  "version": "4.0.7",
+  "version": "4.0.8",
   "details": {
     "terms_loaded": true,
     "ml_workers_alive": 4

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.8] - 2026-12-15
+
+### Fixed
+- **HTTPS through an authenticated proxy:** with `proxy.auth_token` set, which `docker-compose.yml` requires, every HTTPS request was answered `407`. The `CONNECT` was authorised, but the requests a client then sends through the tunnel carry no `Proxy-Authorization`, and the addon did not remember that the connection had authenticated. A client connection whose `CONNECT` presents a valid credential is now trusted for the lifetime of that connection, as in mitmproxy's own `proxyauth` addon. A rejected `CONNECT` grants nothing, the trust never extends to another connection, and a `Proxy-Authorization` header is always stripped before forwarding.
+- **`dlp_redacted_total` counted every JSON request:** whether a JSON body changed was decided by comparing the re-serialised document with the original text, which `json.dumps` never reproduces byte for byte (separators, escapes). Every JSON request was counted as redacted and rewritten even with nothing found. The decision is now made per string value: a JSON body with no finding is forwarded exactly as the client sent it and is not counted.
+
+### Security
+- **Fail closed on undecodable request bodies:** a request whose body did not match its `Content-Encoding` (for example `Content-Encoding: gzip` on plain bytes, or an unknown encoding) raised `ValueError` before the redaction guard. mitmproxy logged an addon error and relayed the request unchanged, so its plaintext body reached the upstream unredacted. The whole `request()` hook now runs under one fail-closed guard, and any error while inspecting a request answers `500` with `{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}`. Correctly encoded bodies are still decoded and redacted.
+
 ## [4.0.7] - 2026-12-09
 
 ### Security & Dependencies
