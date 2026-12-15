@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **HTTPS through an authenticated proxy:** with `proxy.auth_token` set, which `docker-compose.yml` requires, every HTTPS request was answered `407`. The `CONNECT` was authorised, but the requests a client then sends through the tunnel carry no `Proxy-Authorization`, and the addon did not remember that the connection had authenticated. A client connection whose `CONNECT` presents a valid credential is now trusted for the lifetime of that connection, as in mitmproxy's own `proxyauth` addon. A rejected `CONNECT` grants nothing, the trust never extends to another connection, and a `Proxy-Authorization` header is always stripped before forwarding.
+
 ### Security
 - **Fail closed on undecodable request bodies:** a request whose body did not match its `Content-Encoding` (for example `Content-Encoding: gzip` on plain bytes, or an unknown encoding) raised `ValueError` before the redaction guard. mitmproxy logged an addon error and relayed the request unchanged, so its plaintext body reached the upstream unredacted. The whole `request()` hook now runs under one fail-closed guard, and any error while inspecting a request answers `500` with `{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}`. Correctly encoded bodies are still decoded and redacted.
 

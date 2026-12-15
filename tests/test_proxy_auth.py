@@ -229,6 +229,81 @@ def test_connect_passes_with_valid_credentials(addon):
     assert flow.response is None
 
 
+def _tunnel_request(connect_flow, header=None):
+    """A request that arrives inside the tunnel `connect_flow` opened.
+
+    Clients send Proxy-Authorization on the CONNECT only; the requests they
+    then send through the tunnel are addressed to the origin and carry none.
+    """
+    inner = _flow(header=header)
+    inner.request.scheme = "https"
+    inner.client_conn = connect_flow.client_conn
+    return inner
+
+
+@pytest.mark.asyncio
+async def test_requests_inside_an_authenticated_tunnel_are_forwarded(addon):
+    """Every HTTPS request used to be answered 407 once a token was set.
+
+    The CONNECT was authorised, but the requests inside the tunnel carry no
+    Proxy-Authorization, and the addon did not remember that the connection
+    had already authenticated -- so no HTTPS upstream was reachable.
+    """
+    addon.auth_token = TOKEN
+    addon.apply_bind_policy("0.0.0.0")
+
+    connect = _flow(method="CONNECT", header=f"Bearer {TOKEN}")
+    addon.http_connect(connect)
+    assert connect.response is None
+
+    for _ in range(2):  # keep-alive: several requests over one tunnel
+        inner = _tunnel_request(connect)
+        await addon.request(inner)
+        assert inner.response is None
+
+
+@pytest.mark.asyncio
+async def test_rejected_connect_does_not_authenticate_its_tunnel(addon):
+    addon.auth_token = TOKEN
+    addon.apply_bind_policy("0.0.0.0")
+
+    connect = _flow(method="CONNECT", header=f"Bearer {TOKEN}-nope")
+    addon.http_connect(connect)
+    assert connect.response.status_code == 407
+
+    inner = _tunnel_request(connect)
+    await addon.request(inner)
+    assert inner.response.status_code == 407
+
+
+@pytest.mark.asyncio
+async def test_tunnel_authentication_does_not_leak_to_other_connections(addon):
+    addon.auth_token = TOKEN
+    addon.apply_bind_policy("0.0.0.0")
+
+    connect = _flow(method="CONNECT", header=f"Bearer {TOKEN}")
+    addon.http_connect(connect)
+
+    other = _flow()  # a different client connection, no credentials
+    await addon.request(other)
+    assert other.response.status_code == 407
+
+
+@pytest.mark.asyncio
+async def test_proxy_credential_inside_a_tunnel_is_stripped(addon):
+    """A Proxy-Authorization sent through the tunnel must not reach upstream."""
+    addon.auth_token = TOKEN
+    addon.apply_bind_policy("0.0.0.0")
+
+    connect = _flow(method="CONNECT", header=f"Bearer {TOKEN}")
+    addon.http_connect(connect)
+
+    inner = _tunnel_request(connect, header=f"Bearer {TOKEN}")
+    await addon.request(inner)
+    assert inner.response is None
+    assert PROXY_AUTH_HEADER not in inner.request.headers
+
+
 # --- metrics listener -----------------------------------------------------
 
 

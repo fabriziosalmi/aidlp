@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import sys
+import weakref
 from pathlib import Path
 
 # mitmdump loads this file by path, so `from src...` below resolved only
@@ -242,6 +243,12 @@ class DLPAddon:
         )
         self._lazy_metrics = lazy
         self._metrics_started = False
+        # Client connections whose CONNECT presented a valid credential. The
+        # requests a client sends through its tunnel are addressed to the
+        # origin and carry no Proxy-Authorization, so without this every
+        # HTTPS request was answered 407. Weak references: an entry goes away
+        # with its connection. Same model as mitmproxy's own proxyauth addon.
+        self._authenticated_tunnels = weakref.WeakSet()
 
         # Provisional: running() re-resolves this from the address mitmproxy
         # actually bound to, which the CLI can override.
@@ -341,11 +348,13 @@ class DLPAddon:
         if not self.auth_required:
             return False
 
-        supplied = flow.request.headers.get(PROXY_AUTH_HEADER, "")
+        # Never forward a proxy credential to the upstream.
+        supplied = flow.request.headers.pop(PROXY_AUTH_HEADER, "")
+
+        if flow.client_conn in self._authenticated_tunnels:
+            return False
+
         if credential_matches(supplied, self.auth_token):
-            # Never forward our own credential to the upstream.
-            if PROXY_AUTH_HEADER in flow.request.headers:
-                del flow.request.headers[PROXY_AUTH_HEADER]
             return False
 
         flow.response = http.Response.make(
@@ -364,8 +373,13 @@ class DLPAddon:
 
         Checking only in request() would let an unauthenticated caller open
         the tunnel first and be refused per-request afterwards.
+
+        A CONNECT that passes authenticates its client connection, so the
+        requests later sent through the tunnel are accepted without
+        Proxy-Authorization of their own.
         """
-        self.reject_unauthenticated(flow)
+        if not self.reject_unauthenticated(flow) and self.auth_required:
+            self._authenticated_tunnels.add(flow.client_conn)
 
     def running(self):
         if self._lazy_metrics and not self._metrics_started:
