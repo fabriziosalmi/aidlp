@@ -17,4 +17,4 @@ Sviluppatori e workflow automatizzati inviano spesso chiavi API, dati personali 
 
 ## Perimetro di ispezione (solo traffico in uscita)
 
-`aidlp` ispeziona **esclusivamente le richieste in uscita** (body e query string inviate ai provider LLM). Le risposte restituite dall'LLM transitano senza buffering né ispezione: `aidlp` è un controllo DLP egress, non un filtro di contenuto sulle risposte.
+`aidlp` ispeziona **esclusivamente le richieste in uscita** (body e query string inviate ai provider LLM). Le risposte restituite dall'LLM transitano senza buffering né ispezione: `aidlp` è un controllo DLP egress, non un filtro di contenuto sulle risposte. Non vengono ispezionati nemmeno il path dell'URL, gli header della richiesta, le chiavi JSON e i messaggi WebSocket; vedi [Architettura](./architecture.md#perimetro-di-ispezione-solo-outbound).

@@ -8,10 +8,9 @@ NC='\033[0m' # No Color
 echo -e "${BLUE}=== DLP Proxy Demo ===${NC}"
 echo -e "${BLUE}1. Starting Proxy in background...${NC}"
 
-# Start proxy in background and save PID
-source venv/bin/activate
-export PYTHONPATH=$PYTHONPATH:$(pwd)
-python src/cli.py start --port 8081 > proxy.log 2>&1 &
+# Start proxy in background and save PID.
+# Needs the documented setup: `poetry install` plus the SpaCy model (see README).
+poetry run aidlp start --port 8081 > proxy.log 2>&1 &
 PROXY_PID=$!
 
 # Wait for proxy to start
@@ -31,8 +30,7 @@ curl -x http://localhost:8081 -H "Content-Type: application/json" -X POST http:/
 echo -e "\n${BLUE}3. Waiting for stats flush...${NC}"
 sleep 2
 echo -e "${BLUE}4. Checking Proxy Stats...${NC}"
-export PYTHONPATH=$PYTHONPATH:$(pwd)
-python src/cli.py stats
+poetry run aidlp stats
 
 echo -e "${BLUE}5. Stopping Proxy...${NC}"
 kill $PROXY_PID 2>/dev/null || true

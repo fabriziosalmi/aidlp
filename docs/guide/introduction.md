@@ -17,4 +17,4 @@ Developers and automated workflows frequently send API keys, customer PII, or in
 
 ## Inspection Boundary
 
-`aidlp` inspects **outbound requests only** (request bodies and query strings sent to upstream LLM providers). Responses returned by the LLM are forwarded untouched so streaming completions stay unbuffered; `aidlp` is an egress data-loss control, not a response content filter.
+`aidlp` inspects **outbound requests only** (request bodies and query strings sent to upstream LLM providers). Responses returned by the LLM are forwarded untouched so streaming completions stay unbuffered; `aidlp` is an egress data-loss control, not a response content filter. The URL path, request headers, JSON keys and WebSocket messages are not inspected either; see [Architecture](./architecture.md#inspection-boundary-outbound-only).

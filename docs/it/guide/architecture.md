@@ -35,3 +35,17 @@ In caso di errore del motore o timeout ML, il proxy risponde con un JSON `500` s
 ## Perimetro di ispezione (solo outbound)
 
 `aidlp` è un controllo DLP **egress (solo richieste in uscita)**. `DLPAddon.response()` è intenzionalmente una no-op: le risposte degli LLM non vengono ispezionate per preservare lo streaming SSE/chunked senza buffering in memoria.
+
+Cosa viene ispezionato:
+
+- I valori stringa dei body JSON, e gli altri body come testo. Un body dichiarato come media binario viene saltato solo se non è UTF-8 valido.
+- I valori della query string.
+
+Cosa **non** viene ispezionato e arriva all'upstream così com'è:
+
+- Le risposte dell'upstream.
+- Il path dell'URL: `/v1/<segreto>` viene inoltrato invariato.
+- Gli header della richiesta, compresi quelli personalizzati.
+- Le chiavi degli oggetti JSON: vengono redatti solo i valori stringa.
+- I messaggi WebSocket: l'addon non implementa alcun hook WebSocket.
+- I metadati contenuti in body binari veri (per esempio un chunk di testo di un PNG).

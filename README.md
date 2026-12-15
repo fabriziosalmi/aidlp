@@ -48,7 +48,7 @@ Instead, `aidlp` processes every inspectable payload in four deterministic steps
 4. **Single-pass substitution:** Segments between spans are copied and joined once with `dlp.replacement_token` (default `[REDACTED]`). Any unhandled failure or ML timeout fails closed with HTTP `500` and `{"error": {"message": "DLP Policy Violation"}}`.
 
 > [!NOTE]
-> **Inspection boundary (outbound only):** `aidlp` is an egress DLP proxy. It inspects outbound HTTP/HTTPS request bodies and query strings before they leave your network; upstream LLM responses are **not** scanned (`DLPAddon.response()` is intentionally a no-op). If an upstream model echoes or generates sensitive data in its reply, it passes through unmodified.
+> **Inspection boundary (outbound only):** `aidlp` is an egress DLP proxy. It inspects outbound HTTP/HTTPS request bodies and query strings before they leave your network; upstream LLM responses are **not** scanned (`DLPAddon.response()` is intentionally a no-op). If an upstream model echoes or generates sensitive data in its reply, it passes through unmodified. The URL path, request headers, JSON object keys, WebSocket messages and metadata inside genuine binary bodies are not inspected either.
 
 ---
 
