@@ -233,3 +233,46 @@ async def test_json_with_a_finding_is_rewritten_and_counted():
         "messages": [{"role": "user", "content": "key [REDACTED]"}],
     }
     assert REDACTED_TOTAL._value.get() == before + 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "content_type",
+    ["image/png", "application/pdf", "font/woff2", "application/zip", "image/svg+xml"],
+)
+async def test_text_declared_as_binary_is_inspected(content_type):
+    """The declared Content-Type alone used to decide that a body was binary.
+
+    It is set by the client, so `Content-Type: image/png` on a plain-text
+    prompt skipped inspection and the secret reached the upstream.
+    """
+    addon = DLPAddon(dlp_engine=AsyncMock())
+    addon.dlp_engine.redact = _stub_redact()
+
+    f = _flow(content=b"my api_key is hunter2", content_type=content_type)
+    await addon.request(f)
+
+    addon.dlp_engine.redact.assert_awaited()
+    assert f.request.content == b"[REDACTED]"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "content_type,body",
+    [
+        ("image/png", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR password"),
+        ("image/jpeg", b"\xff\xd8\xff\xe0\x00\x10JFIF\x00 password"),
+        ("application/gzip", b"\x1f\x8b\x08\x00\x00\x00\x00\x00 password"),
+        ("application/pdf", b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n password"),
+    ],
+)
+async def test_genuine_binary_bodies_are_forwarded_untouched(content_type, body):
+    """Real binary formats are not valid UTF-8 and must not be rewritten."""
+    addon = DLPAddon(dlp_engine=AsyncMock())
+    addon.dlp_engine.redact = _stub_redact()
+
+    f = _flow(content=body, content_type=content_type)
+    await addon.request(f)
+
+    addon.dlp_engine.redact.assert_not_called()
+    assert f.request.content == body
