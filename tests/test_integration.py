@@ -174,3 +174,62 @@ async def test_valid_gzip_body_is_still_inspected():
     assert f.response is None
     assert f.request.content == b"[REDACTED]"
     addon.dlp_engine.redact.assert_awaited()
+
+
+def _passthrough_engine(secret="supersecret"):
+    """An engine stub that redacts only `secret`, like a one-term FlashText."""
+    engine = AsyncMock()
+
+    async def redact(text, request_id="unknown"):
+        hits = text.count(secret)
+        return text.replace(secret, "[REDACTED]"), {
+            "static_replacements": hits,
+            "ml_replacements": 0,
+            "pii_types": {},
+        }
+
+    engine.redact = redact
+    return engine
+
+
+@pytest.mark.asyncio
+async def test_json_without_findings_is_forwarded_byte_for_byte_and_not_counted():
+    """Re-serialising the parsed JSON never reproduced the original bytes.
+
+    The changed check compared the re-serialised body with the original
+    text, so every JSON request -- compact separators, key order, escapes --
+    counted as redacted and was rewritten even when nothing was found.
+    """
+    from src.proxy_core import REDACTED_TOTAL
+
+    addon = DLPAddon(dlp_engine=_passthrough_engine())
+    original = b'{"model":"gpt-x","messages":[{"role":"user","content":"caf\\u00e9"}]}'
+    f = _flow(content=original, content_type="application/json")
+
+    before = REDACTED_TOTAL._value.get()
+    await addon.request(f)
+
+    assert f.response is None
+    assert f.request.content == original
+    assert REDACTED_TOTAL._value.get() == before
+
+
+@pytest.mark.asyncio
+async def test_json_with_a_finding_is_rewritten_and_counted():
+    import json
+
+    from src.proxy_core import REDACTED_TOTAL
+
+    addon = DLPAddon(dlp_engine=_passthrough_engine())
+    original = b'{"model":"gpt-x","messages":[{"role":"user","content":"key supersecret"}]}'
+    f = _flow(content=original, content_type="application/json")
+
+    before = REDACTED_TOTAL._value.get()
+    await addon.request(f)
+
+    assert f.response is None
+    assert json.loads(f.request.content) == {
+        "model": "gpt-x",
+        "messages": [{"role": "user", "content": "key [REDACTED]"}],
+    }
+    assert REDACTED_TOTAL._value.get() == before + 1

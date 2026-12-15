@@ -484,18 +484,28 @@ class DLPAddon:
             )
 
     async def _redact_json_tree(self, obj, stats: dict, request_id: str):
+        """Redact string values in place. Returns (value, changed).
+
+        `changed` is decided per string value. Comparing the re-serialised
+        document with the original text instead counted every JSON request
+        as redacted, because json.dumps never reproduces a client's
+        separators or escapes byte for byte.
+        """
+        changed = False
         if isinstance(obj, dict):
             for k, v in obj.items():
-                obj[k] = await self._redact_json_tree(v, stats, request_id)
+                obj[k], c = await self._redact_json_tree(v, stats, request_id)
+                changed = changed or c
         elif isinstance(obj, list):
             for i, v in enumerate(obj):
-                obj[i] = await self._redact_json_tree(v, stats, request_id)
+                obj[i], c = await self._redact_json_tree(v, stats, request_id)
+                changed = changed or c
         elif isinstance(obj, str):
             # Only redact string values, preserving structure and NLP context!
             red_str, s = await self.dlp_engine.redact(obj, request_id)
             _merge_stats(stats, s)
-            return red_str
-        return obj
+            return red_str, red_str != obj
+        return obj, changed
 
     async def _redact_body(
         self, flow: http.HTTPFlow, stats: dict, request_id: str
@@ -518,9 +528,15 @@ class DLPAddon:
                 )
                 _merge_stats(stats, s)
             else:
-                redacted_content = json.dumps(
-                    await self._redact_json_tree(data, stats, request_id),
-                    ensure_ascii=False,
+                data, json_changed = await self._redact_json_tree(
+                    data, stats, request_id
+                )
+                # Untouched bodies are forwarded as the client sent them;
+                # only a body with a redaction is re-serialised.
+                redacted_content = (
+                    json.dumps(data, ensure_ascii=False)
+                    if json_changed
+                    else content_str
                 )
         else:
             redacted_content, s = await self.dlp_engine.redact(content_str, request_id)
