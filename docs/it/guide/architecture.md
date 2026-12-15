@@ -13,7 +13,7 @@ AI DLP Proxy è un gateway asincrono ad alte prestazioni progettato per filtrare
 ## Componenti principali
 
 ### 1. Proxy Core (`mitmproxy`)
-La base è `mitmproxy`, che gestisce la terminazione TLS 1.2+, la verifica constant-time di `Proxy-Authorization` (rimuovendo l'header prima dell'inoltro), i probe locali `/_health` vincolati agli host locali e il filtro deny-list per i media binari.
+La base è `mitmproxy`, che gestisce la terminazione TLS 1.2+, la verifica constant-time di `Proxy-Authorization` (rimuovendo l'header prima dell'inoltro), i probe locali `/_health` vincolati agli host locali e il filtro deny-list per i media binari (un body dichiarato binario viene saltato solo se non è UTF-8 valido).
 
 ### 2. Motore DLP e coda asincrona
 Il motore usa una `asyncio.Queue` limitata (`maxsize=1000`) e un pool fisso di worker persistenti in background (default 4) supervisionati da un watchdog che ricicla i worker bloccati oltre il limite massimo:

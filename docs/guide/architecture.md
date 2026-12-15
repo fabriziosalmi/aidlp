@@ -13,7 +13,7 @@ The AI DLP Proxy is designed as a high-performance, asynchronous gateway that si
 ## Core Components
 
 ### 1. Proxy Core (`mitmproxy`)
-The foundation is `mitmproxy`, a robust HTTPS proxy. It handles TLS 1.2+ interception, constant-time `Proxy-Authorization` enforcement (stripping the credential before forwarding), host-scoped local `/_health` probes, and deny-list filtering of binary media types.
+The foundation is `mitmproxy`, a robust HTTPS proxy. It handles TLS 1.2+ interception, constant-time `Proxy-Authorization` enforcement (stripping the credential before forwarding), host-scoped local `/_health` probes, and deny-list filtering of binary media types (a body declared binary is skipped only when it is not valid UTF-8).
 
 ### 2. DLP Engine & Queue
 The engine uses an asynchronous bounded queue (`maxsize=1000`) and a fixed number of persistent background workers (default 4).

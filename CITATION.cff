@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/fabriziosalmi/aidlp"
 url: "https://github.com/fabriziosalmi/aidlp"
 license: "MIT"
-version: "4.0.8"
+version: "4.0.9"
 date-released: "2026-12-15"
 keywords:
   - "ai-security"
