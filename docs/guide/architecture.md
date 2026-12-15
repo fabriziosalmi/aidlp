@@ -52,3 +52,17 @@ If any component of the proxy crashes, the exception is caught, and the proxy re
 `aidlp` is designed strictly as an **egress (outbound) DLP control**: it inspects outbound request bodies and query strings before they reach external LLM endpoints.
 
 `DLPAddon.response()` is intentionally a no-op, so **LLM responses are never inspected**. Keeping inspection outbound-only preserves streaming SSE/chunked responses without buffering entire completions in memory and focuses enforcement on preventing internal secrets from leaving your network. Operators should not assume bidirectional redaction: PII or sensitive strings generated or echoed by an upstream model pass through untouched.
+
+What is inspected:
+
+- String values in JSON request bodies, and other request bodies as text. A body declared as a binary media type is skipped only when it is not valid UTF-8.
+- Query-string values.
+
+What is **not** inspected, and reaches the upstream as sent:
+
+- Responses from the upstream.
+- The URL path: `/v1/<secret>` is forwarded unchanged.
+- Request headers, custom headers included.
+- JSON object keys: only string values are redacted.
+- WebSocket messages: the addon implements no WebSocket hook.
+- Metadata embedded in genuine binary bodies (for example a PNG text chunk).
