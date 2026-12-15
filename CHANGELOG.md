@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Security
+- **A binary Content-Type no longer skips inspection on its own (#137):** the client-chosen `Content-Type` alone decided that a body was binary, so `Content-Type: image/png` on a plain-text prompt reached the upstream unredacted. A body declared binary is now skipped only when it is not valid UTF-8, which holds for the listed formats (PNG, JPEG, gzip, ZIP, PDF); a declared-binary body that decodes as text, SVG included, is inspected like any other. Genuine binary bodies are still forwarded byte for byte and their embedded metadata is not inspected. A client that deliberately encodes its payload is outside what content inspection can stop.
+
 ## [4.0.8] - 2026-12-15
 
 ### Fixed

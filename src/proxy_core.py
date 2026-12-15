@@ -108,6 +108,24 @@ def _is_binary_content_type(content_type: str) -> bool:
     return ct.startswith(BINARY_CONTENT_PREFIXES) or ct in BINARY_CONTENT_TYPES
 
 
+def _can_skip_body(content_type: str, content: bytes) -> bool:
+    """Skip inspection only for a body that is declared binary AND is binary.
+
+    The Content-Type is chosen by the client, so on its own it proved
+    nothing: `Content-Type: image/png` on a plain-text prompt skipped
+    inspection. The formats on the deny-list (PNG, JPEG, gzip, ZIP, PDF...)
+    are not valid UTF-8, so a declared-binary body that decodes as UTF-8 is
+    text in disguise and is inspected like any other.
+    """
+    if not _is_binary_content_type(content_type):
+        return False
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
 DLP_BLOCKED_BODY = (
     b'{"error": {"message": "DLP Policy Violation", "code": "dlp_blocked"}}'
 )
@@ -471,7 +489,7 @@ class DLPAddon:
             return
 
         content_type = flow.request.headers.get("Content-Type", "")
-        inspect_body = bool(content) and not _is_binary_content_type(content_type)
+        inspect_body = bool(content) and not _can_skip_body(content_type, content)
         # The query string is scanned on every method: a plain
         # GET /v1/completions?prompt=<secret> used to sail straight through.
         inspect_query = bool(flow.request.query)
